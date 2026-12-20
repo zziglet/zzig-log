@@ -12,7 +12,7 @@ interface PortfolioDetailPageProps {
 
 export async function generateMetadata({ params }: PortfolioDetailPageProps): Promise<Metadata> {
   const { id } = await params;
-  const post = await getPortfolioPost(id).catch(() => null);
+  const post = await getPortfolioPost(id);
 
   if (!post) {
     return { title: 'Portfolio Not Found' };

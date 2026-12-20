@@ -12,7 +12,7 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const post = await getBlogPost(id).catch(() => null);
+  const post = await getBlogPost(id);
 
   if (!post) {
     return { title: 'Post Not Found' };
