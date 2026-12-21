@@ -65,16 +65,23 @@ const fetchBlogPost = unstable_cache(
     const notion = getNotionClient();
     const n2m = createMarkdownClient();
 
-    let pageResponse: Awaited<ReturnType<typeof notion.pages.retrieve>>;
-    let mdBlocks: Awaited<ReturnType<typeof n2m.pageToMarkdown>>;
+    // 두 요청은 병렬로 시작하되, not-found 판단은 페이지 조회 결과로만 한다.
+    // 본문 하위 블록(예: 공유되지 않은 synced block 원본)이 404여도 글 전체를 404로 캐시하면 안 된다.
+    const pagePromise = notion.pages.retrieve({ page_id: id });
+    const mdPromise = n2m.pageToMarkdown(id);
+    // 페이지가 없어 일찍 반환할 때 본문 요청의 rejection이 unhandled로 남지 않게 한다.
+    mdPromise.catch(() => undefined);
 
+    let pageResponse: Awaited<typeof pagePromise>;
     try {
-      [pageResponse, mdBlocks] = await Promise.all([notion.pages.retrieve({ page_id: id }), n2m.pageToMarkdown(id)]);
+      pageResponse = await pagePromise;
     } catch (error) {
       // 확정적인 not-found만 null로 캐시하고, 일시 장애는 throw해서 캐시되지 않게 한다.
       if (isNotionNotFoundError(error)) return null;
       throw error;
     }
+
+    const mdBlocks = await mdPromise;
 
     if (!isFullPage(pageResponse)) {
       return null;

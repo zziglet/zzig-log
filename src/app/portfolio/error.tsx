@@ -56,6 +56,8 @@ const HomeLink = styled(Link)`
 export default function PortfolioError({ reset }: { error: Error; reset: () => void }) {
   return (
     <Container>
+      {/* 스트리밍 때문에 오류 페이지도 200으로 응답되므로, 검색엔진이 색인하지 않게 한다. */}
+      <meta name="robots" content="noindex" />
       <Title>문제가 발생했습니다</Title>
       <Description>포트폴리오를 불러오는 중 오류가 발생했습니다.</Description>
       <RetryButton onClick={reset}>다시 시도</RetryButton>

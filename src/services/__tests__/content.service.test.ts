@@ -79,6 +79,13 @@ describe.each([
 
     await expect(getDetail('post-id')).rejects.toBeInstanceOf(APIResponseError);
   });
+
+  it('throws instead of returning null when only a child block is not found', async () => {
+    notion.pages.retrieve.mockResolvedValue({ object: 'page', id: 'post-id', properties: {} });
+    pageToMarkdown.mockRejectedValue(notionError(APIErrorCode.ObjectNotFound, 404));
+
+    await expect(getDetail('post-id')).rejects.toBeInstanceOf(APIResponseError);
+  });
 });
 
 describe.each([
