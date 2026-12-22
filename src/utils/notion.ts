@@ -1,4 +1,4 @@
-﻿import { Client } from '@notionhq/client';
+﻿import { APIErrorCode, Client, isNotionClientError } from '@notionhq/client';
 import { PageObjectResponse } from '@notionhq/client/build/src/api-endpoints';
 import { PortfolioPost } from '@/types/portfolio';
 import { BlogPost } from '@/types/blog';
@@ -42,6 +42,14 @@ export function getDataSourceId(dbResponse: unknown): string | undefined {
     return (dataSources[0] as Record<string, unknown>)?.id as string | undefined;
   }
   return undefined;
+}
+
+/**
+ * 존재하지 않거나 형식이 잘못된 ID 요청처럼 "콘텐츠 없음"으로 확정할 수 있는 Notion 에러인지 판별한다.
+ * 그 외 에러(rate limit, 타임아웃, 5xx 등)는 일시 장애로 보고 상위로 전파해야 한다.
+ */
+export function isNotionNotFoundError(error: unknown): boolean {
+  return isNotionClientError(error) && (error.code === APIErrorCode.ObjectNotFound || error.code === APIErrorCode.ValidationError);
 }
 
 export function isFullPage(response: unknown): response is PageObjectResponse {
