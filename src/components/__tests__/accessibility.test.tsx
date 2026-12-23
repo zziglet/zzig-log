@@ -42,6 +42,15 @@ describe('accessibility improvements', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('opens the full page in the same tab, as its label says', () => {
+    render(<PortfolioDetailModal isOpen onClose={vi.fn()} post={post} />);
+
+    const link = screen.getByRole('link', { name: '전체 페이지로 보기' });
+
+    expect(link).toHaveAttribute('href', `/portfolio/${post.id}`);
+    expect(link).not.toHaveAttribute('target');
+  });
+
   it('traps focus within the modal', () => {
     render(<PortfolioDetailModal isOpen onClose={vi.fn()} post={post} />);
 

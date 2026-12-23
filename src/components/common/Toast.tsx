@@ -31,7 +31,7 @@ const ToastWrapper = styled.div<{ isExiting: boolean }>`
   position: fixed;
   bottom: 32px;
   left: 50%;
-  z-index: 9999;
+  z-index: ${theme.zIndex.toast};
   animation: ${({ isExiting }) => (isExiting ? slideDown : slideUp)} 0.3s ease forwards;
 `;
 

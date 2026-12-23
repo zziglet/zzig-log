@@ -67,7 +67,7 @@ const ActionGroup = styled.div`
 const HeroImageWrapper = styled.div`
   position: relative;
   width: 100%;
-  max-width: 800px;
+  max-width: ${theme.layout.contentMaxWidth};
   aspect-ratio: 16 / 9;
   border-radius: 12px;
   overflow: hidden;
@@ -85,7 +85,7 @@ const HeroImageWrapper = styled.div`
 
 const Placeholder = styled.div`
   width: 100%;
-  max-width: 800px;
+  max-width: ${theme.layout.contentMaxWidth};
   max-height: 400px;
   aspect-ratio: 16 / 9;
   border-radius: 12px;
