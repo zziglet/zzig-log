@@ -12,8 +12,7 @@ import TagList from '@/components/common/TagList';
 import { MarkdownBody, DetailMainTitle, DetailSubTitle, DetailDateBadge, DetailIconButton } from '@/styles/shared.styles';
 import { RiShareLine, RiArrowLeftLine } from '@remixicon/react';
 
-import { useToast } from '@/components/common/Toast';
-import { copyToClipboard } from '@/utils/clipboard';
+import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
 import GiscusComments from '@/components/comments/GiscusComments';
 
 const Container = styled.div`
@@ -108,13 +107,9 @@ interface BlogDetailContentProps {
 
 function BlogDetailContent({ post }: BlogDetailContentProps) {
   const { id, title, subtitle, thumbnail, date, tags, category, content } = post;
-  const { showToast, ToastUI } = useToast();
+  const { copy, ToastUI } = useCopyToClipboard('게시글 링크가 복사되었습니다!');
 
-  const handleCopyUrl = async () => {
-    const url = `${window.location.origin}/blog/${id}`;
-    const success = await copyToClipboard(url);
-    if (success) showToast('게시글 링크가 복사되었습니다!');
-  };
+  const handleCopyUrl = () => copy(`${window.location.origin}/blog/${id}`);
 
   return (
     <Container>
