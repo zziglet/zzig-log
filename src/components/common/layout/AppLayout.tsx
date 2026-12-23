@@ -15,14 +15,14 @@ const RootContainer = styled.div`
 
 const MainContent = styled.main`
   flex-grow: 1;
-  padding: 0 16px;
+  padding: 0 ${theme.layout.gutter.mobile};
 
   ${theme.media.tablet} {
-    padding: 0 24px;
+    padding: 0 ${theme.layout.gutter.tablet};
   }
 
   ${theme.media.desktop} {
-    padding: 0 40px;
+    padding: 0 ${theme.layout.gutter.desktop};
   }
 `;
 

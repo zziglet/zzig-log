@@ -13,6 +13,23 @@ export const theme = {
     // Mobile (screen <= 767px)
     mobile: `@media (max-width: ${BREAKPOINT_SM - 1}px)`,
   },
+  layout: {
+    // 내비게이션, 본문 그리드, 푸터가 공유하는 최대 너비
+    containerMaxWidth: '1200px',
+    // 상세 본문 이미지와 포트폴리오 모달의 최대 너비
+    contentMaxWidth: '800px',
+    // 화면 좌우 여백
+    gutter: { mobile: '16px', tablet: '24px', desktop: '40px' },
+    navBarHeight: { mobile: '80px', tablet: '100px', desktop: '100px' },
+    mobileMenuMaxWidth: '300px',
+  },
+  // 페이지 전체에서 겹치는 요소의 순서. 뒤로 갈수록 위에 표시된다.
+  zIndex: {
+    navBar: 1000,
+    modal: 1010,
+    mobileMenu: 1050,
+    toast: 9999,
+  },
   colors: {
     cream: {
       50: 'var(--cream_50)',
@@ -65,6 +82,17 @@ export const theme = {
       border: 'var(--success_border)',
       base: 'var(--success_base)',
       text: 'var(--success_text)',
+    },
+    warning: {
+      border: 'var(--warning_border)',
+      base: 'var(--warning_base)',
+      text: 'var(--warning_text)',
+    },
+    information: {
+      surface: 'var(--information_surface)',
+      border: 'var(--information_border)',
+      base: 'var(--information_base)',
+      text: 'var(--information_text)',
     },
   },
   textSizes: {
@@ -160,7 +188,7 @@ export const gridGlobalStyles = css`
   /* --- Desktop (screen >= 1024px) --- */
   ${theme.media.desktop} {
     .container {
-      max-width: 1200px;
+      max-width: ${theme.layout.containerMaxWidth};
     }
 
     .row {

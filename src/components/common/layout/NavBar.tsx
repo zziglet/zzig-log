@@ -11,31 +11,31 @@ import MobileNav from './MobileNav';
 
 const StyledNav = styled.nav`
   width: 100%;
-  height: 80px;
+  height: ${theme.layout.navBarHeight.mobile};
   position: sticky;
   top: 0;
-  z-index: 1000;
+  z-index: ${theme.zIndex.navBar};
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 16px;
+  padding: 0 ${theme.layout.gutter.mobile};
   box-sizing: border-box;
   background-color: ${theme.colors.background.base};
 
   ${theme.media.tablet} {
-    height: 100px;
-    padding: 0 24px;
+    height: ${theme.layout.navBarHeight.tablet};
+    padding: 0 ${theme.layout.gutter.tablet};
   }
 
   ${theme.media.desktop} {
-    height: 100px;
-    padding: 0 40px;
+    height: ${theme.layout.navBarHeight.desktop};
+    padding: 0 ${theme.layout.gutter.desktop};
   }
 `;
 
 const NavContainer = styled.div`
   width: 100%;
-  max-width: 1200px;
+  max-width: ${theme.layout.containerMaxWidth};
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -47,7 +47,6 @@ const LogoLabel = styled(Link)`
   color: ${theme.colors.cream[700]};
   text-decoration: none;
   cursor: pointer;
-  z-index: 1001;
 `;
 
 const DesktopMenuGroup = styled.div`
@@ -86,7 +85,6 @@ const MobileMenuButton = styled.button`
   align-items: center;
   justify-content: center;
   color: ${theme.colors.text.body};
-  z-index: 1100;
 
   ${theme.media.tablet} {
     display: none;

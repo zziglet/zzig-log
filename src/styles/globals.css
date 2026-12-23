@@ -86,15 +86,14 @@ button {
   --success_base: #5e6e37;
   --success_text: #475428;
 
-  /* todo : 사용 시에 update 필요 */
-  --warning_border: #d9d9d9;
-  --warning_base: #d9d9d9;
-  --warning_text: #d9d9d9;
+  --warning_border: #ecd08a;
+  --warning_base: #94650f;
+  --warning_text: #6f4a0c;
 
-  --information_surface: #d9d9d9;
-  --information_border: #d9d9d9;
-  --information_base: #d9d9d9;
-  --information_text: #d9d9d9;
+  --information_surface: #eaf1f8;
+  --information_border: #c9dcec;
+  --information_base: #356a96;
+  --information_text: #28527a;
 
   /* Text-size styles (Desktop, >= 1024px) */
   --heading--7xl: 6.4rem; /* 64px */

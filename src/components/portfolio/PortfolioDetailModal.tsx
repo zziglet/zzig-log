@@ -16,7 +16,7 @@ const Backdrop = styled.div`
   height: 100vh;
   background-color: rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(4px);
-  z-index: 1000;
+  z-index: ${theme.zIndex.modal};
   display: flex;
   align-items: center;
   justify-content: center;
@@ -34,7 +34,7 @@ const Backdrop = styled.div`
 
 const ModalContainer = styled.div`
   width: 100%;
-  max-width: 800px;
+  max-width: ${theme.layout.contentMaxWidth};
   height: 95vh;
   background-color: ${theme.colors.background.base};
   border-radius: 16px;
