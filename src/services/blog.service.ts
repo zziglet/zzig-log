@@ -1,7 +1,16 @@
 import { unstable_cache } from 'next/cache';
 import { NotionToMarkdown } from 'notion-to-md';
 import { PageObjectResponse } from '@notionhq/client/build/src/api-endpoints';
-import { getBlogDbId, getDataSourceId, getNotionClient, isFullPage, isNotionNotFoundError, parseBlogPost } from '@/utils/notion';
+import {
+  BLOG_PUBLISHED_FILTER,
+  getBlogDbId,
+  getDataSourceId,
+  getNotionClient,
+  isFullPage,
+  isNotionNotFoundError,
+  isPublishedBlogPost,
+  parseBlogPost,
+} from '@/utils/notion';
 import { BlogPost, BlogPostDetail } from '@/types/blog';
 import { REVALIDATE_DETAIL, REVALIDATE_LIST } from '@/constants/cache';
 import { registerImageTransformer } from '@/utils/notion-transformers';
@@ -32,6 +41,7 @@ const fetchBlogPosts = unstable_cache(
     do {
       const response = await notion.dataSources.query({
         data_source_id: dataSourceId,
+        filter: BLOG_PUBLISHED_FILTER,
         sorts: [{ property: 'date', direction: 'descending' }],
         ...(cursor ? { start_cursor: cursor } : {}),
       });
@@ -81,11 +91,12 @@ const fetchBlogPost = unstable_cache(
       throw error;
     }
 
-    const mdBlocks = await mdPromise;
-
-    if (!isFullPage(pageResponse)) {
+    // 작성 중인 글은 주소를 직접 입력해도 볼 수 없게 한다.
+    if (!isFullPage(pageResponse) || !isPublishedBlogPost(pageResponse)) {
       return null;
     }
+
+    const mdBlocks = await mdPromise;
 
     const metaData = parseBlogPost(pageResponse);
     const mdString = n2m.toMarkdownString(mdBlocks);
