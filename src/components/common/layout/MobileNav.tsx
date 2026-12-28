@@ -19,7 +19,7 @@ const MobileMenuOverlay = styled.div<{ $isOpen: boolean }>`
   bottom: 0;
   left: 0;
   background-color: rgba(0, 0, 0, 0.5);
-  z-index: 1050;
+  z-index: ${theme.zIndex.mobileMenu};
 
   opacity: ${(props) => (props.$isOpen ? 1 : 0)};
   visibility: ${(props) => (props.$isOpen ? 'visible' : 'hidden')};
@@ -27,7 +27,11 @@ const MobileMenuOverlay = styled.div<{ $isOpen: boolean }>`
     opacity 0.3s ease,
     visibility 0.3s ease;
 
-  @media (min-width: 768px) {
+  ${theme.media.tablet} {
+    display: none;
+  }
+
+  ${theme.media.desktop} {
     display: none;
   }
 `;
@@ -38,7 +42,7 @@ const MobileMenuContent = styled.div<{ $isOpen: boolean }>`
   right: 0;
   bottom: 0;
   width: 70%;
-  max-width: 300px;
+  max-width: ${theme.layout.mobileMenuMaxWidth};
   background-color: ${theme.colors.background.base};
   padding: 100px 40px;
   box-sizing: border-box;

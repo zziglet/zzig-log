@@ -1,5 +1,6 @@
 'use client';
 
+import { MouseEvent } from 'react';
 import styled from '@emotion/styled';
 import { theme } from '@/styles/theme';
 import Link from 'next/link';
@@ -54,19 +55,32 @@ const HomeLink = styled(Link)`
 `;
 
 interface ErrorFallbackProps {
+  title?: string;
   description: string;
-  onRetry: () => void;
+  /** 없으면 다시 시도 버튼을 숨긴다. (예: 404) */
+  onRetry?: () => void;
+  /** 홈 이동 시 페이지를 새로 불러온다. 전역 에러 화면은 클라이언트 이동만으로는 사라지지 않는다. */
+  reloadOnHome?: boolean;
 }
 
-function ErrorFallback({ description, onRetry }: ErrorFallbackProps) {
+function ErrorFallback({ title = '문제가 발생했습니다', description, onRetry, reloadOnHome = false }: ErrorFallbackProps) {
+  const handleHomeClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!reloadOnHome) return;
+    event.preventDefault();
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- 전역 에러 상태를 지우려면 전체 새로고침이 필요하다.
+    window.location.assign('/');
+  };
+
   return (
     <Container>
       {/* 스트리밍 때문에 오류 페이지도 200으로 응답되므로, 검색엔진이 색인하지 않게 한다. */}
       <meta name="robots" content="noindex" />
-      <Title>문제가 발생했습니다</Title>
+      <Title>{title}</Title>
       <Description>{description}</Description>
-      <RetryButton onClick={onRetry}>다시 시도</RetryButton>
-      <HomeLink href="/">홈으로 돌아가기</HomeLink>
+      {onRetry && <RetryButton onClick={onRetry}>다시 시도</RetryButton>}
+      <HomeLink href="/" onClick={handleHomeClick}>
+        홈으로 돌아가기
+      </HomeLink>
     </Container>
   );
 }

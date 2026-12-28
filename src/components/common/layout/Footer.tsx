@@ -13,22 +13,22 @@ const StyledFooter = styled.footer`
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 32px 16px;
+  padding: 32px ${theme.layout.gutter.mobile};
   box-sizing: border-box;
   text-align: left;
 
   ${theme.media.tablet} {
-    padding: 48px 24px;
+    padding: 48px ${theme.layout.gutter.tablet};
   }
 
   ${theme.media.desktop} {
-    padding: 48px 40px;
+    padding: 48px ${theme.layout.gutter.desktop};
   }
 `;
 
 const FooterContainer = styled.div`
   width: 100%;
-  max-width: 1200px;
+  max-width: ${theme.layout.containerMaxWidth};
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
