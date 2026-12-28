@@ -46,6 +46,15 @@ function notionError(code: APIErrorCode, status: number) {
   });
 }
 
+function fullPage(status: string) {
+  return {
+    object: 'page',
+    id: 'post-id',
+    created_time: '2026-01-01T00:00:00.000Z',
+    properties: { status: { type: 'status', status: { name: status } } },
+  };
+}
+
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -81,7 +90,7 @@ describe.each([
   });
 
   it('throws instead of returning null when only a child block is not found', async () => {
-    notion.pages.retrieve.mockResolvedValue({ object: 'page', id: 'post-id', properties: {} });
+    notion.pages.retrieve.mockResolvedValue(fullPage('완료'));
     pageToMarkdown.mockRejectedValue(notionError(APIErrorCode.ObjectNotFound, 404));
 
     await expect(getDetail('post-id')).rejects.toBeInstanceOf(APIResponseError);
@@ -109,5 +118,36 @@ describe.each([
     notion.dataSources.query.mockResolvedValue({ results: [], has_more: false, next_cursor: null });
 
     await expect(getList()).resolves.toEqual([]);
+  });
+});
+
+describe('blog publish status', () => {
+  it('queries only published posts', async () => {
+    notion.databases.retrieve.mockResolvedValue({ data_sources: [{ id: 'ds' }] });
+    notion.dataSources.query.mockResolvedValue({ results: [fullPage('완료')], has_more: false, next_cursor: null });
+
+    await expect(getBlogPosts()).resolves.toHaveLength(1);
+    expect(notion.dataSources.query).toHaveBeenCalledWith(expect.objectContaining({ filter: { property: 'status', status: { equals: '완료' } } }));
+  });
+
+  it('returns the detail of a published post', async () => {
+    notion.pages.retrieve.mockResolvedValue(fullPage('완료'));
+    pageToMarkdown.mockResolvedValue([]);
+
+    await expect(getBlogPost('post-id')).resolves.toMatchObject({ id: 'post-id', content: '본문' });
+  });
+
+  it.each(['시작 전', '진행 중'])('hides the detail of a post whose status is %s', async (status) => {
+    notion.pages.retrieve.mockResolvedValue(fullPage(status));
+    pageToMarkdown.mockResolvedValue([]);
+
+    await expect(getBlogPost('post-id')).resolves.toBeNull();
+  });
+
+  it('hides pages without a status, such as portfolio pages', async () => {
+    notion.pages.retrieve.mockResolvedValue({ ...fullPage('완료'), properties: {} });
+    pageToMarkdown.mockResolvedValue([]);
+
+    await expect(getBlogPost('post-id')).resolves.toBeNull();
   });
 });

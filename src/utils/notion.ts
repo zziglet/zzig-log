@@ -104,6 +104,20 @@ function getFileThumbnail(props: NotionProperties, key: string, pageId: string):
   return file.type === 'file' ? getNotionPageThumbnailPath(pageId) : file.type === 'external' ? file.external.url : null;
 }
 
+const BLOG_STATUS_PROPERTY = 'status';
+const BLOG_PUBLISHED_STATUS = '완료';
+
+/** Notion에서 status가 "완료"인 글만 공개한다. */
+export const BLOG_PUBLISHED_FILTER = {
+  property: BLOG_STATUS_PROPERTY,
+  status: { equals: BLOG_PUBLISHED_STATUS },
+};
+
+export function isPublishedBlogPost(post: PageObjectResponse): boolean {
+  const prop = post.properties[BLOG_STATUS_PROPERTY];
+  return prop?.type === 'status' && prop.status?.name === BLOG_PUBLISHED_STATUS;
+}
+
 export function parseBlogPost(post: PageObjectResponse): BlogPost {
   const props = post.properties;
   const date = getDate(props, 'date');
