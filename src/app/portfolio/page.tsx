@@ -24,7 +24,7 @@ export default async function PortfolioPage() {
   return (
     <>
       <SectionTitle>Portfolio</SectionTitle>
-      <PortfolioContent posts={posts ?? []} />
+      <PortfolioContent posts={posts} />
     </>
   );
 }

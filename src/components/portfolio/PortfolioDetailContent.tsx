@@ -9,8 +9,7 @@ import CategoryBadge from '@/components/common/CategoryBadge';
 import { DetailMainTitle, DetailSubTitle, DetailDateBadge, DetailIconButton, DetailIconLink } from '@/styles/shared.styles';
 import { RiGithubFill, RiGlobalLine, RiShareLine } from '@remixicon/react';
 
-import { useToast } from '@/components/common/Toast';
-import { copyToClipboard } from '@/utils/clipboard';
+import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
 import PortfolioMarkdownContent from '@/components/portfolio/PortfolioMarkdownContent';
 
 const Container = styled.div`
@@ -46,7 +45,7 @@ const LinkButtonGroup = styled.div`
 const HeroImageWrapper = styled.div`
   position: relative;
   width: 100%;
-  max-width: 800px;
+  max-width: ${theme.layout.contentMaxWidth};
   aspect-ratio: 16 / 9;
   border-radius: 12px;
   overflow: hidden;
@@ -86,13 +85,9 @@ interface PortfolioDetailContentProps {
 function PortfolioDetailContent({ post }: PortfolioDetailContentProps) {
   const { id, title, description, thumbnail, startDate, endDate, tags, category, content, webUrl, githubUrl } = post;
   const dateRange = `${startDate} ~ ${endDate || 'Ing'}`;
-  const { showToast, ToastUI } = useToast();
+  const { copy, ToastUI } = useCopyToClipboard('포트폴리오 링크가 복사되었습니다!');
 
-  const handleCopyUrl = async () => {
-    const url = `${window.location.origin}/portfolio/${id}`;
-    const success = await copyToClipboard(url);
-    if (success) showToast('포트폴리오 링크가 복사되었습니다!');
-  };
+  const handleCopyUrl = () => copy(`${window.location.origin}/portfolio/${id}`);
 
   return (
     <Container>

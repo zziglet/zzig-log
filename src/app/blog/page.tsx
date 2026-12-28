@@ -24,7 +24,7 @@ export default async function BlogPage() {
   return (
     <>
       <SectionTitle>Blog</SectionTitle>
-      <BlogContent posts={posts ?? []} />
+      <BlogContent posts={posts} />
     </>
   );
 }

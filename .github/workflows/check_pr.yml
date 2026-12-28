@@ -11,8 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check branch name format
+        env:
+          # 브랜치 이름을 스크립트에 직접 넣으면 명령으로 실행될 수 있어 환경 변수로 전달한다.
+          BRANCH_NAME: ${{ github.head_ref }}
         run: |
-          BRANCH_NAME=${{ github.head_ref }}
           REGEXP='^(setting|feature|fix|docs|style|refactor|chore|deploy)/#[0-9]+/[a-z0-9-]+$'
           
           echo "Checking branch name: $BRANCH_NAME"

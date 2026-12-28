@@ -1,51 +1,12 @@
 import { NextResponse } from 'next/server';
-import { PageObjectResponse } from '@notionhq/client/build/src/api-endpoints';
-import { getDataSourceId, getNotionClient, getPortfolioDbId, isFullPage, parsePortfolioPage } from '@/utils/notion';
-import { unstable_cache } from 'next/cache';
-import { REVALIDATE_LIST } from '@/constants/cache';
-
-const getCachedPortfolioList = unstable_cache(
-  async () => {
-    const notion = getNotionClient();
-    const portfolioDbId = getPortfolioDbId();
-    const dbResponse = await notion.databases.retrieve({
-      database_id: portfolioDbId,
-    });
-
-    const dataSourceId = getDataSourceId(dbResponse);
-
-    if (!dataSourceId) {
-      return null;
-    }
-
-    const response = await notion.dataSources.query({
-      data_source_id: dataSourceId,
-      sorts: [
-        {
-          property: 'date',
-          direction: 'descending',
-        },
-      ],
-    });
-
-    return response.results.filter(isFullPage).map((post: PageObjectResponse) => parsePortfolioPage(post));
-  },
-  ['portfolio-list'],
-  { revalidate: REVALIDATE_LIST },
-);
+import { getPortfolioPosts } from '@/services/portfolio.service';
 
 export async function GET() {
   try {
-    const portfolios = await getCachedPortfolioList();
-
-    if (!portfolios) {
-      return NextResponse.json({ error: 'Data Source ID not found in Portfolio DB' }, { status: 404 });
-    }
-
-    return NextResponse.json(portfolios);
+    return NextResponse.json(await getPortfolioPosts());
   } catch (error) {
     console.error('Portfolio List API Error:', error);
-    const errorMessage = error instanceof Error ? error.message : 'Unknown Error';
-    return NextResponse.json({ error: errorMessage }, { status: 500 });
+    // 내부 오류 메시지(예: Notion 인증 오류)는 서버 로그에만 남기고 클라이언트에는 노출하지 않는다.
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }

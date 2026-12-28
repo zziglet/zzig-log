@@ -9,7 +9,7 @@ import reactHooksPlugin from 'eslint-plugin-react-hooks';
 
 export default [
   {
-    ignores: ['node_modules/', 'dist/', '.next/', 'out/', 'build/'],
+    ignores: ['node_modules/', 'dist/', '.next/', 'out/', 'build/', 'next-env.d.ts'],
   },
   ...tseslint.configs.recommended,
   {

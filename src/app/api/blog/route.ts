@@ -1,51 +1,12 @@
 import { NextResponse } from 'next/server';
-import { PageObjectResponse } from '@notionhq/client/build/src/api-endpoints';
-import { getBlogDbId, getDataSourceId, getNotionClient, isFullPage, parseBlogPost } from '@/utils/notion';
-import { unstable_cache } from 'next/cache';
-import { REVALIDATE_LIST } from '@/constants/cache';
-
-const getCachedBlogList = unstable_cache(
-  async () => {
-    const notion = getNotionClient();
-    const blogDbId = getBlogDbId();
-    const dbResponse = await notion.databases.retrieve({
-      database_id: blogDbId,
-    });
-
-    const dataSourceId = getDataSourceId(dbResponse);
-
-    if (!dataSourceId) {
-      return null;
-    }
-
-    const response = await notion.dataSources.query({
-      data_source_id: dataSourceId,
-      sorts: [
-        {
-          timestamp: 'created_time',
-          direction: 'descending',
-        },
-      ],
-    });
-
-    return response.results.filter(isFullPage).map((post: PageObjectResponse) => parseBlogPost(post));
-  },
-  ['blog-list'],
-  { revalidate: REVALIDATE_LIST },
-);
+import { getBlogPosts } from '@/services/blog.service';
 
 export async function GET() {
   try {
-    const posts = await getCachedBlogList();
-
-    if (!posts) {
-      return NextResponse.json({ error: 'Data Source ID not found' }, { status: 404 });
-    }
-
-    return NextResponse.json(posts);
+    return NextResponse.json(await getBlogPosts());
   } catch (error) {
-    console.error(error);
-    const errorMessage = error instanceof Error ? error.message : 'Unknown Error';
-    return NextResponse.json({ error: errorMessage }, { status: 500 });
+    console.error('Blog List API Error:', error);
+    // 내부 오류 메시지(예: Notion 인증 오류)는 서버 로그에만 남기고 클라이언트에는 노출하지 않는다.
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
