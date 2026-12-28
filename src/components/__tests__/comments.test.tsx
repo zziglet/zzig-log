@@ -2,14 +2,14 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import BlogDetailContent from '@/components/blog/BlogDetailContent';
 import PortfolioDetailContent from '@/components/portfolio/PortfolioDetailContent';
-import { BlogPostDetail } from '@/types/blog';
+import { BlogPost } from '@/types/blog';
 import { PortfolioDetail } from '@/types/portfolio';
 
 vi.mock('@/components/comments/GiscusComments', () => ({
   default: () => <div data-testid="giscus-comments" />,
 }));
 
-const blogPost: BlogPostDetail = {
+const blogPost: BlogPost = {
   id: 'blog-id',
   title: '블로그 글',
   subtitle: 'subtitle',
@@ -19,7 +19,6 @@ const blogPost: BlogPostDetail = {
   date: '2026.09.19',
   publishedAt: '2025-01-01T00:00:00.000Z',
   updatedAt: '2025-01-01T00:00:00.000Z',
-  content: '본문',
 };
 
 const portfolioPost: PortfolioDetail = {
@@ -44,7 +43,7 @@ afterEach(() => {
 
 describe('detail comments', () => {
   it('keeps Giscus comments on blog details', () => {
-    render(<BlogDetailContent post={blogPost} />);
+    render(<BlogDetailContent post={blogPost}>본문</BlogDetailContent>);
 
     expect(screen.getByTestId('giscus-comments')).toBeInTheDocument();
   });
