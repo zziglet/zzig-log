@@ -2,6 +2,7 @@
 import { Metadata } from 'next';
 import PortfolioDetailContent from '@/components/portfolio/PortfolioDetailContent';
 import { PageContainer } from '@/styles/shared.styles';
+import { createPageMetadata } from '@/utils/metadata';
 import { getPortfolioPost } from '@/services/portfolio.service';
 
 export const revalidate = 600;
@@ -18,15 +19,13 @@ export async function generateMetadata({ params }: PortfolioDetailPageProps): Pr
     return { title: 'Portfolio Not Found' };
   }
 
-  return {
+  return createPageMetadata({
     title: post.title,
     description: post.description || '포트폴리오 프로젝트',
-    openGraph: {
-      title: post.title,
-      description: post.description || '포트폴리오 프로젝트',
-      images: post.thumbnail ? [{ url: post.thumbnail }] : [],
-    },
-  };
+    path: `/portfolio/${post.id}`,
+    image: post.thumbnail,
+    article: { publishedAt: post.publishedAt, updatedAt: post.updatedAt, tags: post.tags },
+  });
 }
 
 export default async function PortfolioDetailPage({ params }: PortfolioDetailPageProps) {

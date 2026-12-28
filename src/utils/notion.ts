@@ -67,7 +67,10 @@ type NotionProperties = PageObjectResponse['properties'];
 function getTitle(props: NotionProperties, key: string, fallback: string): string {
   const prop = props[key];
   if (prop?.type !== 'title') return fallback;
-  const text = prop.title.map((t) => t.plain_text).join('');
+  const text = prop.title
+    .map((t) => t.plain_text)
+    .join('')
+    .trim();
   return text || fallback;
 }
 
@@ -130,6 +133,8 @@ export function parseBlogPost(post: PageObjectResponse): BlogPost {
     tags: getMultiSelect(props, 'tags'),
     thumbnail: getFileThumbnail(props, 'thumbnail', post.id),
     date: formatDate(date?.start ?? post.created_time),
+    publishedAt: date?.start ?? post.created_time,
+    updatedAt: post.last_edited_time,
   };
 }
 
@@ -148,5 +153,7 @@ export function parsePortfolioPage(post: PageObjectResponse): PortfolioPost {
     webUrl: getUrl(props, 'web'),
     startDate: date?.start ?? post.created_time,
     endDate: date?.end ?? null,
+    publishedAt: post.created_time,
+    updatedAt: post.last_edited_time,
   };
 }

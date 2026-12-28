@@ -52,7 +52,8 @@ const fetchBlogPosts = unstable_cache(
 
     return results.map((post) => parseBlogPost(post));
   },
-  ['blog-list'],
+  // 반환하는 필드가 바뀌면 키도 바꾼다. 배포 후에도 이전 형태의 캐시가 남아 있을 수 있다.
+  ['blog-list-v2'],
   { revalidate: REVALIDATE_LIST },
 );
 
@@ -106,7 +107,7 @@ const fetchBlogPost = unstable_cache(
       content: mdString.parent,
     };
   },
-  ['blog-detail'],
+  ['blog-detail-v2'],
   { revalidate: REVALIDATE_DETAIL },
 );
 

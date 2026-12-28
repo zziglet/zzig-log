@@ -15,6 +15,8 @@ const post: PortfolioDetail = {
   webUrl: null,
   startDate: '2025-01-01',
   endDate: null,
+  publishedAt: '2025-01-01T00:00:00.000Z',
+  updatedAt: '2025-01-01T00:00:00.000Z',
   content: 'content',
 };
 

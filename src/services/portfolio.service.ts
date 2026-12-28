@@ -43,7 +43,8 @@ const fetchPortfolioPosts = unstable_cache(
 
     return results.map((post) => parsePortfolioPage(post));
   },
-  ['portfolio-list'],
+  // 반환하는 필드가 바뀌면 키도 바꾼다. 배포 후에도 이전 형태의 캐시가 남아 있을 수 있다.
+  ['portfolio-list-v2'],
   { revalidate: REVALIDATE_LIST },
 );
 
@@ -95,7 +96,7 @@ const fetchPortfolioPost = unstable_cache(
       content: toMarkdownContent(n2m, mdBlocks),
     };
   },
-  ['portfolio-detail'],
+  ['portfolio-detail-v2'],
   { revalidate: REVALIDATE_DETAIL },
 );
 

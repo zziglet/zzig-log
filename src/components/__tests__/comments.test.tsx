@@ -17,6 +17,8 @@ const blogPost: BlogPostDetail = {
   category: '개발',
   tags: ['React'],
   date: '2026.09.19',
+  publishedAt: '2025-01-01T00:00:00.000Z',
+  updatedAt: '2025-01-01T00:00:00.000Z',
   content: '본문',
 };
 
@@ -31,6 +33,8 @@ const portfolioPost: PortfolioDetail = {
   webUrl: null,
   startDate: '2025-01-01',
   endDate: null,
+  publishedAt: '2025-01-01T00:00:00.000Z',
+  updatedAt: '2025-01-01T00:00:00.000Z',
   content: '본문',
 };
 
