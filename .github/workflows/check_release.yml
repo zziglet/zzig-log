@@ -12,29 +12,23 @@ jobs:
     permissions:
       contents: write
 
-    strategy:
-      matrix:
-        node-version: [20]
-
     steps:
       - name: 'Checkout code'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: 'Install pnpm'
-        uses: pnpm/action-setup@v3
-        with:
-          version: 9
+        uses: pnpm/action-setup@v6 # 버전은 package.json의 packageManager를 따른다
 
-      - name: 'Use Node.js ${{ matrix.node-version }}'
-        uses: actions/setup-node@v4
+      - name: 'Use Node.js 24'
+        uses: actions/setup-node@v7
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version: 24
           cache: 'pnpm'
 
       - name: 'Install dependencies'
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
       - name: 'Run Lint'
         run: pnpm run lint
@@ -92,7 +86,7 @@ jobs:
 
       - name: 'Create Git Tag and GitHub Release'
         if: steps.check_release.outputs.exists == 'false'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ steps.version.outputs.version }}
           name: v${{ steps.version.outputs.version }}
