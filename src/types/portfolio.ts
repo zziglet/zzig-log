@@ -9,6 +9,8 @@
   webUrl: string | null;
   startDate: string;
   endDate: string | null;
+  publishedAt: string;
+  updatedAt: string;
 }
 
 export interface PortfolioDetail extends PortfolioPost {

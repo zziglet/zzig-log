@@ -5,7 +5,10 @@
   category: string;
   tags: string[];
   thumbnail: string | null;
+  /** 화면 표시용 날짜 (YYYY.MM.DD) */
   date: string;
+  publishedAt: string;
+  updatedAt: string;
 }
 
 export interface BlogPostDetail extends BlogPost {
