@@ -1,15 +1,13 @@
 'use client';
 
+import { ReactNode } from 'react';
 import Image from 'next/image';
 import styled from '@emotion/styled';
 import Link from 'next/link';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import rehypeRaw from 'rehype-raw';
-import { BlogPostDetail } from '@/types/blog';
+import { BlogPost } from '@/types/blog';
 import { theme } from '@/styles/theme';
 import TagList from '@/components/common/TagList';
-import { MarkdownBody, DetailMainTitle, DetailSubTitle, DetailDateBadge, DetailIconButton } from '@/styles/shared.styles';
+import { DetailMainTitle, DetailSubTitle, DetailDateBadge, DetailIconButton } from '@/styles/shared.styles';
 import { RiShareLine, RiArrowLeftLine } from '@remixicon/react';
 
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
@@ -102,11 +100,12 @@ const Placeholder = styled.div`
 `;
 
 interface BlogDetailContentProps {
-  post: BlogPostDetail;
+  post: BlogPost;
+  children: ReactNode;
 }
 
-function BlogDetailContent({ post }: BlogDetailContentProps) {
-  const { id, title, subtitle, thumbnail, date, tags, category, content } = post;
+function BlogDetailContent({ post, children }: BlogDetailContentProps) {
+  const { id, title, subtitle, thumbnail, date, tags, category } = post;
   const { copy, ToastUI } = useCopyToClipboard('게시글 링크가 복사되었습니다!');
 
   const handleCopyUrl = () => copy(`${window.location.origin}/blog/${id}`);
@@ -137,11 +136,7 @@ function BlogDetailContent({ post }: BlogDetailContentProps) {
         </ActionGroup>
       </TitleSection>
 
-      <MarkdownBody>
-        <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
-          {content}
-        </ReactMarkdown>
-      </MarkdownBody>
+      {children}
 
       <GiscusComments pagePath={`/blog/${id}`} pageTitle={title} />
       {ToastUI}
