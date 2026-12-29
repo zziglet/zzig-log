@@ -18,6 +18,15 @@ const Header = styled.header`
   padding: 0 ${theme.layout.gutter.mobile};
   box-sizing: border-box;
   background-color: ${theme.colors.background.base};
+  transition: background-color 0.25s;
+
+  body:has([data-hero='visible']) & {
+    background-color: ${theme.colors.sky};
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 
   ${theme.media.tablet} {
     height: ${theme.layout.navBarHeight.tablet};

@@ -3,6 +3,7 @@ import { Metadata } from 'next';
 import BlogArticle from '@/components/blog/BlogArticle';
 import BlogDetailContent from '@/components/blog/BlogDetailContent';
 import { renderBlogMarkdown } from '@/components/blog/renderBlogMarkdown';
+import PageFrame from '@/components/common/layout/PageFrame';
 import { PageContainer } from '@/styles/shared.styles';
 import { createPageMetadata } from '@/utils/metadata';
 import { getBlogPost } from '@/services/blog.service';
@@ -43,10 +44,12 @@ export default async function BlogDetailPage({ params }: Props) {
   const { body, headings } = renderBlogMarkdown(content);
 
   return (
-    <PageContainer>
-      <BlogDetailContent post={meta}>
-        <BlogArticle headings={headings}>{body}</BlogArticle>
-      </BlogDetailContent>
-    </PageContainer>
+    <PageFrame>
+      <PageContainer>
+        <BlogDetailContent post={meta}>
+          <BlogArticle headings={headings}>{body}</BlogArticle>
+        </BlogDetailContent>
+      </PageContainer>
+    </PageFrame>
   );
 }
