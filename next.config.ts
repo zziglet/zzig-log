@@ -23,6 +23,8 @@ const nextConfig: NextConfig = {
   },
   images: {
     qualities: [75, 90],
+    // Notion 이미지 주소에는 파일 버전(?v=)이 붙는다.
+    localPatterns: [{ pathname: '/api/notion/images/**' }, { pathname: '/**', search: '' }],
     remotePatterns: [
       {
         protocol: 'https',

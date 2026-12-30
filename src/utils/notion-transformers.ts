@@ -24,7 +24,7 @@ function isImageBlock(block: ListBlockChildrenResponseResult): block is ImageBlo
 
 function getImageUrl(block: ImageBlock): string {
   if (block.image.type === 'file') {
-    return getNotionBlockImagePath(block.id);
+    return getNotionBlockImagePath(block.id, block.image.file?.url);
   }
   return block.image.external?.url ?? '';
 }
