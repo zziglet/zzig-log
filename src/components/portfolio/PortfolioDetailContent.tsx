@@ -1,14 +1,14 @@
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
 import styled from '@emotion/styled';
+import LineLink, { LineAnchor, LineButton } from '@/components/common/LineLink';
+import NextStory from '@/components/common/layout/NextStory';
 import PageFrame from '@/components/common/layout/PageFrame';
 import PageHero from '@/components/common/layout/PageHero';
+import ReadingTrack from '@/components/common/layout/ReadingTrack';
 import Character from '@/components/illustration/Character';
-import GroundLine from '@/components/illustration/GroundLine';
 import Scene from '@/components/illustration/Scene';
-import WalkingCat from '@/components/illustration/WalkingCat';
 import PortfolioMarkdownContent from '@/components/portfolio/PortfolioMarkdownContent';
 import ProjectStory from '@/components/portfolio/ProjectStory';
 import { getProjectProfile } from '@/constants/portfolio';
@@ -16,27 +16,6 @@ import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
 import { PortfolioDetail } from '@/types/portfolio';
 import { formatPeriod, splitPortfolioContent, splitTitle } from '@/utils/portfolio';
 import { theme } from '@/styles/theme';
-
-const lineLink = `
-  display: inline-block;
-  font-size: 15px;
-  line-height: 42px;
-  color: ${theme.colors.ink};
-  border-bottom: 2px solid ${theme.colors.olive};
-`;
-
-const LineLink = styled(Link)`
-  ${lineLink}
-`;
-
-const LineAnchor = styled.a`
-  ${lineLink}
-`;
-
-const LineButton = styled.button`
-  ${lineLink}
-  font-family: inherit;
-`;
 
 const HeroInner = styled(PageFrame)`
   position: relative;
@@ -131,87 +110,11 @@ const Cover = styled(Image)`
   height: auto;
   margin-bottom: 24px;
   background-color: #fff;
-  border: 2.5px solid ${theme.colors.ink};
-  border-radius: 9px 12px 8px 13px / 12px 8px 13px 9px;
+  ${theme.inkFrame}
 `;
 
 const Story = styled.div`
   margin-top: 72px;
-`;
-
-const NextSection = styled.section`
-  position: relative;
-  background-color: ${theme.colors.sky};
-`;
-
-const NextLink = styled(Link)`
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  min-height: 270px;
-  color: ${theme.colors.ink};
-
-  &:hover svg [data-mood='glad'],
-  &:focus-visible svg [data-mood='glad'] {
-    opacity: 1;
-  }
-
-  &:hover svg [data-mood='default'],
-  &:focus-visible svg [data-mood='default'] {
-    opacity: 0;
-  }
-`;
-
-const NextText = styled.span`
-  align-self: center;
-
-  small {
-    display: block;
-    font-size: 14px;
-    color: #4c5433;
-  }
-
-  q {
-    display: block;
-    quotes: none;
-    ${theme.handwriting}
-    font-size: clamp(28px, 3.6vw, 46px);
-    line-height: 1.3;
-  }
-
-  b {
-    font-size: 17px;
-    line-height: 2;
-  }
-`;
-
-const NextCharacter = styled.span`
-  flex: 0 0 clamp(120px, 17vw, 210px);
-`;
-
-/** 읽은 만큼 걸어가는 고양이가 서는 줄. 본문이 끝나면 다음 이야기의 윗선이 된다. */
-const ReadingTrack = styled.div`
-  position: sticky;
-  bottom: 0;
-  z-index: 5;
-  height: 46px;
-  margin-top: -46px;
-  overflow: hidden;
-  background: linear-gradient(transparent, ${theme.colors.paper} 48%);
-  pointer-events: none;
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0;
-    border-top: 3px solid ${theme.colors.ink};
-  }
-`;
-
-const ReadingCat = styled(WalkingCat)`
-  bottom: 1px;
-  width: 58px;
 `;
 
 interface PortfolioDetailContentProps {
@@ -302,27 +205,17 @@ function PortfolioDetailContent({ post, next }: PortfolioDetailContentProps) {
             </Story>
           )}
         </PageFrame>
-        <ReadingTrack aria-hidden="true">
-          <ReadingCat follow="scroll" />
-        </ReadingTrack>
+        <ReadingTrack />
       </article>
 
       {next && nextProfile && (
-        <NextSection>
-          <PageFrame>
-            <NextLink href={`/portfolio/${next.id}`}>
-              <NextText>
-                <small>다음 이야기</small>
-                {nextProfile.worry && <q>{nextProfile.worry}</q>}
-                <b>{splitTitle(next.title).name}</b>
-              </NextText>
-              <NextCharacter>
-                <Character name={nextProfile.character} />
-              </NextCharacter>
-            </NextLink>
-          </PageFrame>
-          <GroundLine />
-        </NextSection>
+        <NextStory
+          href={`/portfolio/${next.id}`}
+          label="다음 이야기"
+          headline={nextProfile.worry}
+          name={splitTitle(next.title).name}
+          character={nextProfile.character}
+        />
       )}
       {ToastUI}
     </>

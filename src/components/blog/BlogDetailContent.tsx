@@ -3,144 +3,124 @@
 import { ReactNode } from 'react';
 import Image from 'next/image';
 import styled from '@emotion/styled';
-import Link from 'next/link';
-import { BlogPost } from '@/types/blog';
-import { theme } from '@/styles/theme';
-import TagList from '@/components/common/TagList';
-import { DetailMainTitle, DetailSubTitle, DetailDateBadge, DetailIconButton } from '@/styles/shared.styles';
-import { RiShareLine, RiArrowLeftLine } from '@remixicon/react';
-
-import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
 import GiscusComments from '@/components/comments/GiscusComments';
+import LineLink, { LineButton } from '@/components/common/LineLink';
+import NextStory from '@/components/common/layout/NextStory';
+import PageFrame from '@/components/common/layout/PageFrame';
+import PageHero from '@/components/common/layout/PageHero';
+import ReadingTrack from '@/components/common/layout/ReadingTrack';
+import Character from '@/components/illustration/Character';
+import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
+import { BlogPost } from '@/types/blog';
+import { stripCategoryPrefix } from '@/utils/blog';
+import { theme } from '@/styles/theme';
 
-const Container = styled.div`
-  display: flex;
-  flex-direction: column;
-`;
-
-const BackButtonLink = styled(Link)`
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  text-decoration: none;
-  color: ${theme.colors.text.disabled};
-  margin-bottom: 16px;
-
-  &:hover {
-    color: ${theme.colors.cream[700]};
-  }
-`;
-
-const CategoryTitle = styled.div`
-  font-size: ${theme.textSizes.body.md};
-  color: ${theme.colors.cream[600]};
-  font-weight: 700;
-`;
-
-const TitleSection = styled.div`
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding-bottom: 16px;
-
-  ${theme.media.tablet} {
-    gap: 16px;
-    padding-bottom: 24px;
-  }
-
-  ${theme.media.desktop} {
-    gap: 16px;
-    padding-bottom: 24px;
-  }
-`;
-
-const ActionGroup = styled.div`
-  display: flex;
-  gap: 12px;
-  padding-top: 8px;
-`;
-
-const HeroImageWrapper = styled.div`
+const HeroInner = styled(PageFrame)`
   position: relative;
-  width: 100%;
-  max-width: ${theme.layout.contentMaxWidth};
-  aspect-ratio: 16 / 9;
-  border-radius: 12px;
-  overflow: hidden;
-  background-color: ${theme.colors.background.layer1};
-  margin: 16px 0;
-
-  ${theme.media.tablet} {
-    border-radius: 16px;
-  }
+  z-index: 1;
+  min-height: clamp(258px, calc(52vh - 72px), 368px);
+  padding-top: 16px;
+  /* 좁은 화면에서는 글 아래에 그림이 설 자리를 비워 둔다. */
+  padding-bottom: 150px;
 
   ${theme.media.desktop} {
-    border-radius: 16px;
+    padding-bottom: 40px;
   }
 `;
 
-const Placeholder = styled.div`
+const Title = styled.h1`
+  max-width: 760px;
+  margin: 18px 0 0;
+  ${theme.handwriting}
+  font-size: clamp(36px, 4.7vw, 62px);
+  line-height: 1.18;
+`;
+
+const Meta = styled.p`
+  margin: 14px 0 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #4c5433;
+`;
+
+const Me = styled.div`
+  position: absolute;
+  right: clamp(0px, 7vw, 120px);
+  bottom: -3px;
+  width: clamp(130px, 20vw, 236px);
+`;
+
+const Cover = styled(Image)`
   width: 100%;
-  max-width: ${theme.layout.contentMaxWidth};
-  max-height: 400px;
-  aspect-ratio: 16 / 9;
-  border-radius: 12px;
-  background-color: ${theme.colors.background.layer2};
-  margin: 16px 0;
+  height: auto;
+  max-height: 560px;
+  margin-bottom: 64px;
+  object-fit: cover;
+  background-color: #fff;
+  ${theme.inkFrame}
+`;
 
-  ${theme.media.tablet} {
-    border-radius: 16px;
-  }
-
-  ${theme.media.desktop} {
-    border-radius: 16px;
-  }
+const ArticleEnd = styled.div`
+  margin-top: 72px;
+  padding-top: 24px;
+  border-top: 2px solid ${theme.colors.border.light};
 `;
 
 interface BlogDetailContentProps {
   post: BlogPost;
+  /** 목록에서 다음에 있는 글 */
+  next?: { id: string; title: string } | null;
   children: ReactNode;
 }
 
-function BlogDetailContent({ post, children }: BlogDetailContentProps) {
+function BlogDetailContent({ post, next, children }: BlogDetailContentProps) {
   const { id, title, subtitle, thumbnail, date, tags, category } = post;
   const { copy, ToastUI } = useCopyToClipboard('게시글 링크가 복사되었습니다!');
 
-  const handleCopyUrl = () => copy(`${window.location.origin}/blog/${id}`);
-
   return (
-    <Container>
-      <BackButtonLink href="/blog" aria-label="목록으로 돌아가기">
-        <RiArrowLeftLine size={20} aria-hidden="true" />
-      </BackButtonLink>
+    <>
+      <PageHero>
+        <HeroInner>
+          <LineLink href="/blog">Blog 목록</LineLink>
+          <Title>{stripCategoryPrefix(title)}</Title>
+          <Meta>
+            {category}, {date}
+            {subtitle && (
+              <>
+                <br />
+                {subtitle}
+              </>
+            )}
+            {tags.length > 0 && (
+              <>
+                <br />
+                {tags.join(', ')}
+              </>
+            )}
+          </Meta>
+        </HeroInner>
+        <Me>
+          <Character name="me" />
+        </Me>
+      </PageHero>
 
-      <TitleSection>
-        <CategoryTitle>{category}</CategoryTitle>
-        <TagList tags={tags} />
-        <DetailMainTitle>{title}</DetailMainTitle>
-        {subtitle && <DetailSubTitle>{subtitle}</DetailSubTitle>}
-        {thumbnail ? (
-          <HeroImageWrapper>
-            <Image src={thumbnail} alt={title} fill sizes="(max-width: 800px) 100vw, 800px" style={{ objectFit: 'cover' }} priority unoptimized />
-          </HeroImageWrapper>
-        ) : (
-          <Placeholder />
-        )}
-        <DetailDateBadge>{date}</DetailDateBadge>
-        <ActionGroup>
-          <DetailIconButton onClick={handleCopyUrl} title="링크 복사">
-            <RiShareLine size={24} />
-          </DetailIconButton>
-        </ActionGroup>
-      </TitleSection>
+      <article>
+        <PageFrame style={{ paddingTop: 64, paddingBottom: 110 }}>
+          {thumbnail && <Cover src={thumbnail} alt="" width={1200} height={675} unoptimized preload />}
+          {children}
+          <ArticleEnd>
+            <LineButton type="button" onClick={() => copy(`${window.location.origin}/blog/${id}`)}>
+              링크 복사
+            </LineButton>
+            <GiscusComments pagePath={`/blog/${id}`} pageTitle={title} />
+          </ArticleEnd>
+        </PageFrame>
+        <ReadingTrack />
+      </article>
 
-      {children}
-
-      <GiscusComments pagePath={`/blog/${id}`} pageTitle={title} />
+      {next && <NextStory href={`/blog/${next.id}`} label="다음 글" headline={stripCategoryPrefix(next.title)} character="reader" />}
       {ToastUI}
-    </Container>
+    </>
   );
 }
 

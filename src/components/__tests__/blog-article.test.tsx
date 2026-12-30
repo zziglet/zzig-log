@@ -51,6 +51,15 @@ describe('renderBlogMarkdown', () => {
   });
 });
 
+describe('images', () => {
+  it('shows the Notion caption under the image only when there is one', () => {
+    const { container } = renderArticle('![서비스 화면](/a.png)\n\n![image](/b.png)\n\n글 ![image](/c.png) 사이');
+
+    expect([...container.querySelectorAll('figure')].map((figure) => figure.textContent)).toEqual(['서비스 화면', '']);
+    expect(container.querySelector('p img')).toHaveAttribute('src', '/c.png');
+  });
+});
+
 describe('BlogArticle', () => {
   it('links each table of contents entry to its heading', () => {
     const { container } = renderArticle(content);

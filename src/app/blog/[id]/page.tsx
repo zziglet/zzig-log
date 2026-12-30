@@ -3,10 +3,10 @@ import { Metadata } from 'next';
 import BlogArticle from '@/components/blog/BlogArticle';
 import BlogDetailContent from '@/components/blog/BlogDetailContent';
 import { renderBlogMarkdown } from '@/components/blog/renderBlogMarkdown';
-import PageFrame from '@/components/common/layout/PageFrame';
-import { PageContainer } from '@/styles/shared.styles';
+import LivelyCharacters from '@/components/illustration/LivelyCharacters';
+import { getNextItem } from '@/utils/list';
 import { createPageMetadata } from '@/utils/metadata';
-import { getBlogPost } from '@/services/blog.service';
+import { getBlogPost, getBlogPosts } from '@/services/blog.service';
 
 export const revalidate = 600;
 
@@ -31,9 +31,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
+async function getNextPost(id: string) {
+  try {
+    const next = getNextItem(await getBlogPosts(), id);
+    return next && { id: next.id, title: next.title };
+  } catch {
+    // 목록을 못 불러와도 글은 보여 준다. 오류는 서비스에서 기록한다.
+    return null;
+  }
+}
+
 export default async function BlogDetailPage({ params }: Props) {
   const { id } = await params;
-  const post = await getBlogPost(id);
+  const [post, next] = await Promise.all([getBlogPost(id), getNextPost(id)]);
 
   if (!post) {
     notFound();
@@ -44,12 +54,10 @@ export default async function BlogDetailPage({ params }: Props) {
   const { body, headings } = renderBlogMarkdown(content);
 
   return (
-    <PageFrame>
-      <PageContainer>
-        <BlogDetailContent post={meta}>
-          <BlogArticle headings={headings}>{body}</BlogArticle>
-        </BlogDetailContent>
-      </PageContainer>
-    </PageFrame>
+    <LivelyCharacters>
+      <BlogDetailContent post={meta} next={next}>
+        <BlogArticle headings={headings}>{body}</BlogArticle>
+      </BlogDetailContent>
+    </LivelyCharacters>
   );
 }
