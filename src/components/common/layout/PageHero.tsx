@@ -9,6 +9,9 @@ import { theme } from '@/styles/theme';
 const Section = styled.section`
   position: relative;
   z-index: 1;
+  /* 브라우저를 축소했을 때 NavBar와의 사이에 틈이 보이지 않게 겹친다. */
+  margin-top: -1px;
+  padding-top: 1px;
   background-color: ${theme.colors.sky};
 `;
 

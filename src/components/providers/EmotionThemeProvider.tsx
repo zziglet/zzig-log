@@ -4,8 +4,8 @@ import React, { useState } from 'react';
 import { useServerInsertedHTML } from 'next/navigation';
 import { CacheProvider } from '@emotion/react';
 import createCache from '@emotion/cache';
-import { ThemeProvider, Global } from '@emotion/react';
-import { theme, gridGlobalStyles } from '@/styles/theme';
+import { ThemeProvider } from '@emotion/react';
+import { theme } from '@/styles/theme';
 
 interface EmotionThemeProviderProps {
   children: React.ReactNode;
@@ -31,10 +31,7 @@ function EmotionThemeProvider({ children }: EmotionThemeProviderProps) {
 
   return (
     <CacheProvider value={cache}>
-      <ThemeProvider theme={theme}>
-        <Global styles={gridGlobalStyles} />
-        {children}
-      </ThemeProvider>
+      <ThemeProvider theme={theme}>{children}</ThemeProvider>
     </CacheProvider>
   );
 }

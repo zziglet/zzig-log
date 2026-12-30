@@ -2,56 +2,54 @@
 
 import { MouseEvent } from 'react';
 import styled from '@emotion/styled';
+import PageFrame from '@/components/common/layout/PageFrame';
+import PageHero from '@/components/common/layout/PageHero';
+import Character from '@/components/illustration/Character';
+import WalkingCat from '@/components/illustration/WalkingCat';
 import { theme } from '@/styles/theme';
-import Link from 'next/link';
+import LineLink, { LineButton } from './LineLink';
 
-const Container = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 400px;
-  gap: 16px;
-  padding: 40px 20px;
+const Inner = styled(PageFrame)`
+  min-height: clamp(300px, 68vh, 620px);
+  padding-top: clamp(16px, 8vh, 72px);
+  padding-bottom: 32px;
+
+  /* 좁은 화면에서는 캐릭터가 글 아래에 선다. */
+  ${theme.media.mobile} {
+    padding-bottom: 190px;
+  }
 `;
 
-const Title = styled.h2`
-  font-size: ${theme.textSizes.heading['2xl']};
-  font-weight: 700;
-  color: ${theme.colors.text.title};
+const Title = styled.h1`
   margin: 0;
+  ${theme.handwriting}
+  font-size: clamp(34px, 5.4vw, 68px);
+  line-height: 1.15;
 `;
 
 const Description = styled.p`
-  font-size: ${theme.textSizes.body.md};
-  color: ${theme.colors.text.disabled};
-  margin: 0;
-  text-align: center;
+  margin: 16px 0 20px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: ${theme.colors.moss};
 `;
 
-const RetryButton = styled.button`
-  padding: 12px 24px;
-  border-radius: 12px;
-  background-color: ${theme.colors.cream[600]};
-  color: white;
-  font-size: ${theme.textSizes.body.sm};
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.2s;
-
-  &:hover {
-    background-color: ${theme.colors.cream[700]};
-  }
+const Actions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
 `;
 
-const HomeLink = styled(Link)`
-  font-size: ${theme.textSizes.body.sm};
-  color: ${theme.colors.peach[500]};
-  text-decoration: none;
+const Me = styled.div`
+  position: absolute;
+  right: clamp(16px, 8vw, 130px);
+  bottom: -2px;
+  width: clamp(130px, 17vw, 210px);
+`;
 
-  &:hover {
-    text-decoration: underline;
-  }
+const HeroCat = styled(WalkingCat)`
+  bottom: -2px;
+  width: clamp(48px, 5vw, 62px);
 `;
 
 interface ErrorFallbackProps {
@@ -72,16 +70,28 @@ function ErrorFallback({ title = '문제가 발생했습니다', description, on
   };
 
   return (
-    <Container>
+    <PageHero>
       {/* 스트리밍 때문에 오류 페이지도 200으로 응답되므로, 검색엔진이 색인하지 않게 한다. */}
       <meta name="robots" content="noindex" />
-      <Title>{title}</Title>
-      <Description>{description}</Description>
-      {onRetry && <RetryButton onClick={onRetry}>다시 시도</RetryButton>}
-      <HomeLink href="/" onClick={handleHomeClick}>
-        홈으로 돌아가기
-      </HomeLink>
-    </Container>
+      <Inner>
+        <Title>{title}</Title>
+        <Description>{description}</Description>
+        <Actions>
+          {onRetry && (
+            <LineButton type="button" onClick={onRetry}>
+              다시 시도
+            </LineButton>
+          )}
+          <LineLink href="/" onClick={handleHomeClick}>
+            홈으로 돌아가기
+          </LineLink>
+        </Actions>
+      </Inner>
+      <Me>
+        <Character name="me" />
+      </Me>
+      <HeroCat follow="pointer" />
+    </PageHero>
   );
 }
 
