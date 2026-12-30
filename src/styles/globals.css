@@ -10,6 +10,8 @@ body {
   font-size: var(--body--md);
   text-rendering: optimizeSpeed;
   background-color: var(--background--base);
+  color: var(--text--body);
+  cursor: var(--cursor--default);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   word-break: keep-all;
@@ -32,6 +34,20 @@ a {
   color: inherit;
 }
 
+/* 컴포넌트에서 지정한 cursor: pointer보다 우선한다. */
+a,
+a *,
+button:not(:disabled),
+button:not(:disabled) * {
+  cursor: var(--cursor--link) !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--olive);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
 button {
   border: 0;
   background: transparent;
@@ -40,6 +56,24 @@ button {
 }
 
 :root {
+  /* 다이어리 색 */
+  --ink: #33372a; /* 글자와 선 */
+  --moss: #5d6640; /* 보조 글자 */
+  --olive: #6d7748;
+  --butter: #ead68f; /* 형광펜 */
+  --paper: #fbf8ec;
+  --sky: #dce2c8;
+  --rule: #e3e2cb; /* 종이의 줄 */
+
+  --cursor--default:
+    url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20fill%3D%22none%22%20stroke%3D%22%2333372a%22%20stroke-width%3D%222.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%2C4C12%2C8%2019%2C12%2026%2C17C22%2C18%2019%2C18.500%2016%2C19.500C18%2C23%2019.500%2C26%2021%2C29.500C19.500%2C31%2018%2C31.500%2016.500%2C31.500C15%2C28%2013.500%2C25%2012%2C22C10%2C24%208%2C26%206%2C28.500C5%2C20%204.500%2C12%205%2C4Z%22%20fill%3D%22%23fbf8ec%22/%3E%3C/svg%3E')
+      5 4,
+    auto;
+  --cursor--link:
+    url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20fill%3D%22none%22%20stroke%3D%22%2333372a%22%20stroke-width%3D%222.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%2C4C12%2C8%2019%2C12%2026%2C17C22%2C18%2019%2C18.500%2016%2C19.500C18%2C23%2019.500%2C26%2021%2C29.500C19.500%2C31%2018%2C31.500%2016.500%2C31.500C15%2C28%2013.500%2C25%2012%2C22C10%2C24%208%2C26%206%2C28.500C5%2C20%204.500%2C12%205%2C4Z%22%20fill%3D%22%23e6cd86%22/%3E%3Cpath%20d%3D%22M26%2C5L24%2C9M32%2C11L28%2C12.500M33%2C20L29%2C18.500%22/%3E%3C/svg%3E')
+      5 4,
+    pointer;
+
   /* Color styles */
   --cream_50: #f6f1dd;
   --cream_100: #ebe0b3;
@@ -65,16 +99,16 @@ button {
   --peach_900: #291b10;
   --peach_950: #190f07;
 
-  --border--light: #dbdbdb;
-  --border--medium: #bababa;
-  --border--heavy: #9d9d9d;
+  --border--light: #d9dabb;
+  --border--medium: #c9cbaa;
+  --border--heavy: #a4ac86;
 
-  --text--disabled: #9d9d9d;
-  --text--body: #1b1b1b;
-  --text--title: #121212;
+  --text--disabled: var(--moss);
+  --text--body: var(--ink);
+  --text--title: var(--ink);
 
-  --background--base: #fafafa;
-  --background--layer_1: #d9d9d9;
+  --background--base: var(--paper);
+  --background--layer_1: #e6e6d2;
   --background--layer_2: #f6f1dd;
 
   --danger_surface: #fcedec;

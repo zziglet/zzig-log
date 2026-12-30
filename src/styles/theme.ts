@@ -20,17 +20,29 @@ export const theme = {
     contentMaxWidth: '800px',
     // 화면 좌우 여백
     gutter: { mobile: '16px', tablet: '24px', desktop: '40px' },
-    navBarHeight: { mobile: '80px', tablet: '100px', desktop: '100px' },
-    mobileMenuMaxWidth: '300px',
+    navBarHeight: { mobile: '72px', tablet: '72px', desktop: '72px' },
   },
   // 페이지 전체에서 겹치는 요소의 순서. 뒤로 갈수록 위에 표시된다.
   zIndex: {
     navBar: 1000,
     modal: 1010,
-    mobileMenu: 1050,
     toast: 9999,
   },
+  // 제목과 말풍선에 쓰는 손글씨. 자간이 넓은 폰트라 좁혀서 쓴다.
+  handwriting: `
+    font-family: var(--font-hand), var(--font-suit), sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.07em;
+    word-spacing: -0.12em;
+  `,
   colors: {
+    ink: 'var(--ink)',
+    moss: 'var(--moss)',
+    olive: 'var(--olive)',
+    butter: 'var(--butter)',
+    paper: 'var(--paper)',
+    sky: 'var(--sky)',
+    rule: 'var(--rule)',
     cream: {
       50: 'var(--cream_50)',
       100: 'var(--cream_100)',

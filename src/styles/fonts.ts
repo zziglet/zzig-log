@@ -1,4 +1,5 @@
-﻿import localFont from 'next/font/local';
+﻿import { Gaegu } from 'next/font/google';
+import localFont from 'next/font/local';
 
 export const suit = localFont({
   src: [
@@ -50,4 +51,12 @@ export const suit = localFont({
   ],
   display: 'swap',
   variable: '--font-suit',
+});
+
+/** 빌드할 때 내려받아 사이트에서 직접 제공한다. 한글은 여러 파일로 나뉘어 쓰인 글자만 받으므로 preload하지 않는다. */
+export const gaegu = Gaegu({
+  weight: '700',
+  display: 'swap',
+  preload: false,
+  variable: '--font-hand',
 });
