@@ -74,13 +74,18 @@ function NavBar() {
 
   const checkIsActive = (href: string): boolean => (href === '/' ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
 
+  // 홈에서 Info를 누르면 같은 화면 아래의 이력으로 내려간다.
   return (
     <Header>
       <NavContainer>
         <LogoLink href="/">zzig.log</LogoLink>
         <Menu aria-label="주 메뉴">
           {NAV_LINKS.map((link) => (
-            <MenuLink key={link.href} href={link.href} aria-current={checkIsActive(link.href) ? 'page' : undefined}>
+            <MenuLink
+              key={link.href}
+              href={link.href === '/' && pathname === '/' ? '/#info' : link.href}
+              aria-current={checkIsActive(link.href) ? 'page' : undefined}
+            >
               {link.title}
             </MenuLink>
           ))}
