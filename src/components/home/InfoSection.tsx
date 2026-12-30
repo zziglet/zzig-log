@@ -9,6 +9,10 @@ const Section = styled.section`
   position: relative;
   padding: 130px 0 70px;
   background-color: ${theme.colors.paper};
+
+  ${theme.media.phone} {
+    padding-top: 64px;
+  }
 `;
 
 const Groups = styled(PageFrame)`

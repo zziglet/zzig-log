@@ -10,6 +10,9 @@ export const theme = {
     desktop: `@media (min-width: ${BREAKPOINT_MD}px)`,
     // Mobile (screen <= 767px)
     mobile: `@media (max-width: ${BREAKPOINT_SM - 1}px)`,
+    // 가로로 눕힌 휴대폰까지. 홈처럼 휴대폰 화면을 따로 만든 곳에서 쓴다.
+    phone: `@media (max-width: ${BREAKPOINT_SM - 1}px), (max-height: 519px)`,
+    notPhone: `@media (min-width: ${BREAKPOINT_SM}px) and (min-height: 520px)`,
   },
   layout: {
     // 내비게이션, 본문 그리드, 푸터가 공유하는 최대 너비

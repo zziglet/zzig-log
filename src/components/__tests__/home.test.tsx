@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import EndingSection from '@/components/home/EndingSection';
+import HomePhone from '@/components/home/HomePhone';
 import HomeStage from '@/components/home/HomeStage';
 import { HOME_PROJECT_IDS } from '@/constants/portfolio';
 import { PortfolioPost } from '@/types/portfolio';
@@ -22,13 +23,12 @@ const createPost = (id: string, override: Partial<PortfolioPost> = {}): Portfoli
   ...override,
 });
 
-const { people, featuredCount } = getHomePeople(HOME_PROJECT_IDS.map((id) => createPost(id)));
+const people = getHomePeople(HOME_PROJECT_IDS.map((id) => createPost(id)));
 
 beforeEach(() => {
   // jsdom은 크기를 계산하지 않으므로 화면이 있는 것처럼 꾸민다.
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1280);
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(800);
-  vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
 });
 
 afterEach(() => {
@@ -36,32 +36,87 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const nextFrames = () => act(() => new Promise((resolve) => setTimeout(resolve, 60)));
+const nextFrames = (time = 60) => act(() => new Promise((resolve) => setTimeout(resolve, time)));
+
+const movePointer = (x: number, y: number) => fireEvent(window, new MouseEvent('pointermove', { clientX: x, clientY: y }));
+
+/** 화면을 옮기지 않고, 누른 링크를 따라가는지만 본다. */
+const followsLink = (link: HTMLElement) => {
+  let isFollowed = false;
+  const check = (event: Event) => {
+    isFollowed = !event.defaultPrevented;
+    event.preventDefault();
+  };
+  window.addEventListener('click', check, { once: true });
+  // next/link는 보조 키를 누른 클릭을 브라우저에 맡긴다.
+  fireEvent.click(link, { metaKey: true });
+  return isFollowed;
+};
+
+const isOpen = (text: string) => screen.getByText(text).closest('article')!.style.visibility === 'visible';
+const getPerson = () => screen.getByRole('link', { name: /BokBookBok 보기/ });
 
 describe('HomeStage', () => {
-  it('opens a person outside the scroll in place and closes with Escape', async () => {
-    render(<HomeStage people={people} featuredCount={featuredCount} />);
-    expect(screen.getByRole('link', { name: '다른 이력 보기' })).toHaveAttribute('href', '#info');
-
-    const reader = screen.getByRole('button', { name: /BokBookBok 보기/ });
-    fireEvent.click(reader);
+  it('opens a story under the mouse and keeps it when the mouse leaves', async () => {
+    render(<HomeStage people={people} />);
     await nextFrames();
-    expect(screen.getByRole('button', { name: '처음으로' })).toHaveFocus();
-    expect(screen.getByText('같이 읽을 사람').closest('article')).toHaveStyle({ visibility: 'visible' });
-    expect(window.scrollTo).not.toHaveBeenCalled();
+    expect(isOpen('같이 읽을 사람')).toBe(false);
 
-    fireEvent.keyDown(document, { key: 'Escape' });
+    // 다섯 번째 사람이 서 있는 자리
+    movePointer(1280 * (0.4 + (0.53 * 4) / 6), 480);
     await nextFrames();
-    expect(screen.queryByRole('button', { name: '처음으로' })).toBeNull();
-    expect(reader).toHaveFocus();
+    expect(isOpen('같이 읽을 사람')).toBe(false);
+    await nextFrames(300);
+    expect(isOpen('같이 읽을 사람')).toBe(true);
+
+    movePointer(300, 700);
+    await nextFrames(300);
+    expect(isOpen('같이 읽을 사람')).toBe(true);
   });
 
-  it('scrolls straight to a featured person', () => {
-    render(<HomeStage people={people} featuredCount={featuredCount} />);
+  it('opens the story on the first tap and follows the link on the second', async () => {
+    render(<HomeStage people={people} />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Kioschool 보기/ }));
-    expect(window.scrollTo).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'instant' }));
-    expect(screen.queryByRole('button', { name: '처음으로' })).toBeNull();
+    fireEvent.pointerDown(getPerson(), { pointerType: 'touch' });
+    expect(fireEvent.click(getPerson())).toBe(false);
+    await nextFrames();
+    expect(isOpen('같이 읽을 사람')).toBe(true);
+
+    expect(followsLink(getPerson())).toBe(true);
+  });
+
+  it('follows the link right away with a mouse', () => {
+    render(<HomeStage people={people} />);
+    expect(getPerson()).toHaveAttribute('href', `/portfolio/${HOME_PROJECT_IDS[4]}`);
+
+    fireEvent.pointerDown(getPerson(), { pointerType: 'mouse' });
+    expect(followsLink(getPerson())).toBe(true);
+    expect(screen.queryByRole('button', { name: '소개로 돌아가기' })).toBeNull();
+  });
+
+  it('goes back to the introduction with Escape or the button', async () => {
+    render(<HomeStage people={people} />);
+    fireEvent.pointerDown(getPerson(), { pointerType: 'touch' });
+    fireEvent.click(getPerson());
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await nextFrames();
+    expect(isOpen('같이 읽을 사람')).toBe(false);
+
+    fireEvent.click(getPerson());
+    const close = screen.getByRole('button', { name: '소개로 돌아가기' });
+    close.focus();
+    fireEvent.click(close);
+    expect(screen.getByRole('link', { name: '다른 이력 보기' })).toHaveFocus();
+  });
+});
+
+describe('HomePhone', () => {
+  it('links every person to the project', () => {
+    render(<HomePhone people={people} />);
+
+    const cards = screen.getAllByRole('listitem').filter((item) => item.dataset.id);
+    expect(cards.map((card) => card.querySelector('a')?.getAttribute('href'))).toEqual(HOME_PROJECT_IDS.map((id) => `/portfolio/${id}`));
+    expect(cards[4]).toHaveTextContent('같이 읽을 사람이 없었다.');
   });
 });
 

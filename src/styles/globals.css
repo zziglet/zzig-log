@@ -48,9 +48,9 @@ button:not(:disabled) * {
   cursor: var(--cursor--link) !important;
 }
 
-/* 누르면 그 사람의 이야기를 읽는 버튼 */
-button[data-cursor='read']:not(:disabled),
-button[data-cursor='read']:not(:disabled) * {
+/* 올리면 그 사람의 이야기를 읽는 링크 */
+a[data-cursor='read'],
+a[data-cursor='read'] * {
   cursor: var(--cursor--read) !important;
 }
 
