@@ -15,7 +15,7 @@ const GiscusContainer = styled.div`
 
 const Notice = styled.p`
   font-size: ${theme.textSizes.body.sm};
-  color: ${theme.colors.text.disabled};
+  color: ${theme.colors.moss};
   margin: 0;
 `;
 
@@ -47,7 +47,7 @@ export default function GiscusComments({ pageTitle, pagePath }: GiscusCommentsPr
     script.setAttribute('data-reactions-enabled', '1');
     script.setAttribute('data-emit-metadata', '0');
     script.setAttribute('data-input-position', 'top');
-    script.setAttribute('data-theme', window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    script.setAttribute('data-theme', 'light');
     script.setAttribute('data-lang', 'ko');
     script.setAttribute('data-loading', 'lazy');
     script.setAttribute('data-strict', '0');
@@ -56,17 +56,7 @@ export default function GiscusComments({ pageTitle, pagePath }: GiscusCommentsPr
 
     container.appendChild(script);
 
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleThemeChange = (event: MediaQueryListEvent) => {
-      const nextTheme = event.matches ? 'dark' : 'light';
-      const iframe = container.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
-      iframe?.contentWindow?.postMessage({ giscus: { setConfig: { theme: nextTheme } } }, 'https://giscus.app');
-    };
-
-    mediaQuery.addEventListener('change', handleThemeChange);
-
     return () => {
-      mediaQuery.removeEventListener('change', handleThemeChange);
       container.innerHTML = '';
     };
   }, [pagePath, pageTitle]);

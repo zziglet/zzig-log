@@ -34,6 +34,11 @@ export const theme = {
     letter-spacing: -0.07em;
     word-spacing: -0.12em;
   `,
+  // 펜으로 두른 듯한 사진 테두리
+  inkFrame: `
+    border: 2.5px solid var(--ink);
+    border-radius: 9px 12px 8px 13px / 12px 8px 13px 9px;
+  `,
   colors: {
     ink: 'var(--ink)',
     moss: 'var(--moss)',

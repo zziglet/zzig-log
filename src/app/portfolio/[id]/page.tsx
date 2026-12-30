@@ -2,6 +2,7 @@
 import { Metadata } from 'next';
 import LivelyCharacters from '@/components/illustration/LivelyCharacters';
 import PortfolioDetailContent from '@/components/portfolio/PortfolioDetailContent';
+import { getNextItem } from '@/utils/list';
 import { createPageMetadata } from '@/utils/metadata';
 import { sortPortfolioPosts } from '@/utils/portfolio';
 import { getPortfolioPost, getPortfolioPosts } from '@/services/portfolio.service';
@@ -29,13 +30,10 @@ export async function generateMetadata({ params }: PortfolioDetailPageProps): Pr
   });
 }
 
-/** 목록 순서에서 다음 프로젝트. 마지막 다음은 처음으로 돌아간다. */
 async function getNextPost(id: string) {
   try {
-    const posts = sortPortfolioPosts(await getPortfolioPosts());
-    const index = posts.findIndex((post) => post.id === id);
-    const next = posts[(index + 1) % posts.length];
-    return index === -1 || next.id === id ? null : { id: next.id, title: next.title };
+    const next = getNextItem(sortPortfolioPosts(await getPortfolioPosts()), id);
+    return next && { id: next.id, title: next.title };
   } catch {
     // 목록을 못 불러와도 글은 보여 준다. 오류는 서비스에서 기록한다.
     return null;

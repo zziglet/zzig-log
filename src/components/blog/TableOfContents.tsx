@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import styled from '@emotion/styled';
+import { useScrollFrame } from '@/hooks/useScrollFrame';
 import { theme } from '@/styles/theme';
 import { MarkdownHeading } from '@/utils/markdown';
 
@@ -9,20 +10,18 @@ import { MarkdownHeading } from '@/utils/markdown';
 const ACTIVE_OFFSET = 140;
 
 const CompactToc = styled.details`
-  margin: 8px 0 16px;
-  padding: 14px 18px;
-  border-radius: 12px;
-  background-color: ${theme.colors.background.layer2};
+  margin-bottom: 40px;
+  padding: 6px 0;
+  border-block: 2px solid ${theme.colors.border.light};
 
   summary {
-    font-size: ${theme.textSizes.body.md};
-    font-weight: 700;
-    color: ${theme.colors.cream[700]};
-    cursor: pointer;
+    ${theme.handwriting}
+    font-size: 24px;
+    line-height: 44px;
   }
 
-  &[open] summary {
-    margin-bottom: 12px;
+  &[open] {
+    padding-bottom: 14px;
   }
 
   ${theme.media.desktop} {
@@ -38,26 +37,19 @@ const SideToc = styled.nav`
     order: 1;
     align-self: start;
     position: sticky;
-    top: calc(${theme.layout.navBarHeight.desktop} + 16px);
-    max-height: calc(100vh - ${theme.layout.navBarHeight.desktop} - 48px);
-    margin-top: 40px;
-    padding-left: 20px;
-    border-left: 1px solid ${theme.colors.border.light};
+    top: 110px;
+    max-height: calc(100vh - 180px);
     overflow-y: auto;
   }
 `;
 
 const SideTitle = styled.p`
-  margin: 0 0 12px;
-  font-size: ${theme.textSizes.body.sm};
-  font-weight: 700;
-  color: ${theme.colors.cream[700]};
+  margin: 0 0 6px;
+  ${theme.handwriting}
+  font-size: 24px;
 `;
 
 const List = styled.ol`
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -69,18 +61,33 @@ const Item = styled.li<{ $depth: number }>`
 
 const HeadingLink = styled.a`
   display: block;
-  font-size: ${theme.textSizes.body.sm};
-  line-height: 1.5;
-  color: ${theme.colors.cream[600]};
-  transition: color 0.2s;
+  padding: 10px 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: ${theme.colors.moss};
 
-  &:hover {
-    color: ${theme.colors.cream[800]};
+  span {
+    background: linear-gradient(${theme.colors.butter}, ${theme.colors.butter}) 0 80% / 0% 40% no-repeat;
+    transition: background-size 0.4s;
   }
 
   &[aria-current] {
     font-weight: 700;
-    color: ${theme.colors.peach[600]};
+    color: ${theme.colors.ink};
+  }
+
+  &[aria-current] span {
+    background-size: 100% 40%;
+  }
+
+  ${theme.media.desktop} {
+    padding: 6px 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    span {
+      transition: none;
+    }
   }
 `;
 
@@ -92,36 +99,14 @@ function findActiveId(headings: MarkdownHeading[]): string | null {
   return headings.filter(({ id }) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= ACTIVE_OFFSET).at(-1)?.id ?? null;
 }
 
-function useActiveHeading(headings: MarkdownHeading[]): string | null {
-  const [activeId, setActiveId] = useState<string | null>(null);
-
-  useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => setActiveId(findActiveId(headings)));
-    };
-
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
-    };
-  }, [headings]);
-
-  return activeId;
-}
-
 interface TableOfContentsProps {
   headings: MarkdownHeading[];
 }
 
 function TableOfContents({ headings }: TableOfContentsProps) {
-  const activeId = useActiveHeading(headings);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  useScrollFrame(() => setActiveId(findActiveId(headings)));
+
   // 글마다 시작하는 소제목 단계(##, ###)가 달라 가장 큰 단계를 기준으로 들여쓴다.
   const topLevel = Math.min(...headings.map(({ level }) => level));
 
@@ -130,7 +115,7 @@ function TableOfContents({ headings }: TableOfContentsProps) {
       {headings.map(({ id, text, level }) => (
         <Item key={id} $depth={level - topLevel}>
           <HeadingLink href={`#${id}`} aria-current={id === activeId ? 'location' : undefined}>
-            {text}
+            <span>{text}</span>
           </HeadingLink>
         </Item>
       ))}

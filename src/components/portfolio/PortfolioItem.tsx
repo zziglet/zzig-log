@@ -17,8 +17,7 @@ const Picture = styled.span`
   aspect-ratio: 16 / 10;
   overflow: hidden;
   background-color: ${theme.colors.background.layer1};
-  border: 2.5px solid ${theme.colors.ink};
-  border-radius: 9px 12px 8px 13px / 12px 8px 13px 9px;
+  ${theme.inkFrame}
 
   img {
     object-fit: cover;

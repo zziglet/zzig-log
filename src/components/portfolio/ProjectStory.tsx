@@ -1,9 +1,11 @@
 'use client';
 
-import { ReactNode, useEffect, useRef, useState } from 'react';
+import { ReactNode, useRef, useState } from 'react';
 import styled from '@emotion/styled';
+import HighlightedText from '@/components/common/HighlightedText';
 import Character from '@/components/illustration/Character';
 import { ProjectProfile } from '@/constants/portfolio';
+import { useScrollFrame } from '@/hooks/useScrollFrame';
 import { theme } from '@/styles/theme';
 
 type Mood = 'worry' | 'relief';
@@ -46,28 +48,6 @@ const Floor = styled.div`
   }
 `;
 
-const Body = styled.div`
-  min-width: 0;
-
-  strong {
-    font-weight: 700;
-    background: linear-gradient(${theme.colors.butter}, ${theme.colors.butter}) 0 78% / 0% 42% no-repeat;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-    transition: background-size 0.8s 0.1s;
-  }
-
-  strong[data-read] {
-    background-size: 100% 42%;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    strong {
-      transition: none;
-    }
-  }
-`;
-
 interface ProjectStoryProps {
   profile: ProjectProfile;
   children: ReactNode;
@@ -78,37 +58,13 @@ function ProjectStory({ profile, children }: ProjectStoryProps) {
   const bodyRef = useRef<HTMLDivElement>(null);
   const [mood, setMood] = useState<Mood>('worry');
 
-  useEffect(() => {
-    let request = 0;
-
-    const update = () => {
-      request = 0;
-      const body = bodyRef.current;
-      if (!body) return;
-
-      let current: Mood = 'worry';
-      body.querySelectorAll<HTMLElement>('[data-beat]').forEach((beat) => {
-        if (beat.getBoundingClientRect().top < window.innerHeight * 0.55) current = beat.dataset.beat as Mood;
-      });
-      setMood(current);
-
-      // 형광펜은 읽는 위치까지 내려온 글에만 칠한다.
-      const unread = [...body.querySelectorAll<HTMLElement>('strong:not([data-read])')];
-      unread.filter((text) => text.getBoundingClientRect().top < window.innerHeight * 0.8).forEach((text) => text.setAttribute('data-read', ''));
-    };
-    const schedule = () => {
-      if (!request) request = requestAnimationFrame(update);
-    };
-
-    schedule();
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    return () => {
-      cancelAnimationFrame(request);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-    };
-  }, []);
+  useScrollFrame(() => {
+    let current: Mood = 'worry';
+    bodyRef.current?.querySelectorAll<HTMLElement>('[data-beat]').forEach((beat) => {
+      if (beat.getBoundingClientRect().top < window.innerHeight * 0.55) current = beat.dataset.beat as Mood;
+    });
+    setMood(current);
+  });
 
   return (
     <Layout>
@@ -118,7 +74,9 @@ function ProjectStory({ profile, children }: ProjectStoryProps) {
           <Character name={profile.character} glad={mood === 'relief'} />
         </Floor>
       </Aside>
-      <Body ref={bodyRef}>{children}</Body>
+      <div ref={bodyRef} style={{ minWidth: 0 }}>
+        <HighlightedText>{children}</HighlightedText>
+      </div>
     </Layout>
   );
 }

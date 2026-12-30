@@ -1,30 +1,51 @@
 'use client';
 
-import { useState, useMemo } from 'react';
-import BlogList from '@/components/blog/BlogList';
-import CategoryTabBar from '@/components/blog/CategoryTabBar';
-import { BlogPost, CategoryType } from '@/types/blog';
+import { useSearchParams } from 'next/navigation';
+import styled from '@emotion/styled';
+import BlogItem from '@/components/blog/BlogItem';
+import FilterButton, { FilterGroup } from '@/components/common/FilterButton';
+import { BlogPost, CATEGORIES, CategoryType } from '@/types/blog';
+import { replaceQuery } from '@/utils/query';
 
-interface BlogContentProps {
+const EmptyState = styled.p`
+  padding: 56px 0;
+  font-size: 16px;
+  line-height: 1.8;
+`;
+
+interface BlogBrowserProps {
   posts: BlogPost[];
+  category?: CategoryType;
 }
 
-function BlogContent({ posts }: BlogContentProps) {
-  const [selectedCategory, setSelectedCategory] = useState<CategoryType>('전체');
-
-  const filteredPosts = useMemo(() => {
-    if (selectedCategory === '전체') {
-      return posts;
-    }
-    return posts.filter((post) => post.category === selectedCategory);
-  }, [posts, selectedCategory]);
+/** 주소를 읽기 전에 보여 줄 때는 category의 기본값으로 바로 렌더링한다. */
+export function BlogBrowser({ posts, category = '전체' }: BlogBrowserProps) {
+  const visiblePosts = category === '전체' ? posts : posts.filter((post) => post.category === category);
 
   return (
     <>
-      <CategoryTabBar selectedCategory={selectedCategory} onSelect={setSelectedCategory} />
-      <BlogList posts={filteredPosts} />
+      <FilterGroup role="group" aria-label="분류">
+        {CATEGORIES.map((value) => (
+          <FilterButton key={value} type="button" aria-pressed={category === value} onClick={() => replaceQuery('category', value, '전체')}>
+            {value}
+          </FilterButton>
+        ))}
+      </FilterGroup>
+
+      {visiblePosts.length > 0 ? (
+        visiblePosts.map((post, index) => <BlogItem key={post.id} post={post} priority={index === 0} />)
+      ) : (
+        <EmptyState>아직 올린 글이 없습니다.</EmptyState>
+      )}
     </>
   );
+}
+
+function BlogContent({ posts }: { posts: BlogPost[] }) {
+  const params = useSearchParams();
+  const category = CATEGORIES.find((value) => value === params.get('category'));
+
+  return <BlogBrowser posts={posts} category={category} />;
 }
 
 export default BlogContent;
