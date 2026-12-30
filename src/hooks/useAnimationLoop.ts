@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
 
 export interface AnimationFrame {
   time: number;
@@ -8,8 +8,10 @@ export interface AnimationFrame {
   pointer: { x: number; y: number } | null;
 }
 
-export function useAnimationLoop(draw: (frame: AnimationFrame) => void) {
+/** 돌려주는 함수를 부르면 움직임 줄이기 설정에서도 한 번 다시 그린다. */
+export function useAnimationLoop(draw: (frame: AnimationFrame) => void): () => void {
   const onFrame = useEffectEvent(draw);
+  const wakeRef = useRef(() => {});
 
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -38,6 +40,7 @@ export function useAnimationLoop(draw: (frame: AnimationFrame) => void) {
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     query.addEventListener('change', schedule);
+    wakeRef.current = schedule;
     schedule();
 
     return () => {
@@ -49,4 +52,6 @@ export function useAnimationLoop(draw: (frame: AnimationFrame) => void) {
       query.removeEventListener('change', schedule);
     };
   }, []);
+
+  return useCallback(() => wakeRef.current(), []);
 }
