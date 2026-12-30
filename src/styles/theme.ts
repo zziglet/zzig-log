@@ -29,7 +29,7 @@ export const theme = {
   },
   // 제목과 말풍선에 쓰는 손글씨. 자간이 넓은 폰트라 좁혀서 쓴다.
   handwriting: `
-    font-family: var(--font-hand), var(--font-suit), sans-serif;
+    font-family: var(--font-hand-site), var(--font-hand), var(--font-suit), sans-serif;
     font-weight: 700;
     letter-spacing: -0.07em;
     word-spacing: -0.12em;
