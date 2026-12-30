@@ -34,7 +34,7 @@ interface CharacterProps {
 /** 옆의 글이 같은 내용을 전하므로 스크린리더에는 읽히지 않는다. */
 function Character({ name, glad = false, className }: CharacterProps) {
   return (
-    <Figure aria-hidden="true" viewBox="-125 -215 250 219" data-glad={glad} className={className}>
+    <Figure aria-hidden="true" viewBox="-125 -215 250 219" data-character="" data-glad={glad} className={className}>
       <g {...INK_GROUP_PROPS}>{CHARACTERS[name]}</g>
     </Figure>
   );

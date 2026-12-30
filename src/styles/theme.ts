@@ -16,7 +16,7 @@ export const theme = {
   layout: {
     // 내비게이션, 본문 그리드, 푸터가 공유하는 최대 너비
     containerMaxWidth: '1200px',
-    // 상세 본문 이미지와 포트폴리오 모달의 최대 너비
+    // 상세 본문 이미지의 최대 너비
     contentMaxWidth: '800px',
     // 화면 좌우 여백
     gutter: { mobile: '16px', tablet: '24px', desktop: '40px' },
@@ -25,7 +25,6 @@ export const theme = {
   // 페이지 전체에서 겹치는 요소의 순서. 뒤로 갈수록 위에 표시된다.
   zIndex: {
     navBar: 1000,
-    modal: 1010,
     toast: 9999,
   },
   // 제목과 말풍선에 쓰는 손글씨. 자간이 넓은 폰트라 좁혀서 쓴다.
