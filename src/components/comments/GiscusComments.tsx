@@ -6,7 +6,7 @@ import { theme } from '@/styles/theme';
 import { getGiscusConfig } from './giscusConfig';
 
 const Section = styled.section`
-  padding-top: 32px;
+  padding-top: 40px;
 `;
 
 const GiscusContainer = styled.div`

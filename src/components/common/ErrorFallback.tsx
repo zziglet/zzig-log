@@ -7,7 +7,7 @@ import PageHero from '@/components/common/layout/PageHero';
 import Character from '@/components/illustration/Character';
 import WalkingCat from '@/components/illustration/WalkingCat';
 import { theme } from '@/styles/theme';
-import LineLink, { LineButton } from './LineLink';
+import { InkButton, InkButtonGroup, InkLink } from './InkButton';
 
 const Inner = styled(PageFrame)`
   min-height: clamp(300px, 68vh, 620px);
@@ -32,12 +32,6 @@ const Description = styled.p`
   font-size: 15px;
   line-height: 1.7;
   color: ${theme.colors.moss};
-`;
-
-const Actions = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 28px;
 `;
 
 const Me = styled.div`
@@ -76,16 +70,16 @@ function ErrorFallback({ title = '문제가 발생했습니다', description, on
       <Inner>
         <Title>{title}</Title>
         <Description>{description}</Description>
-        <Actions>
+        <InkButtonGroup>
           {onRetry && (
-            <LineButton type="button" onClick={onRetry}>
+            <InkButton data-primary="" type="button" onClick={onRetry}>
               다시 시도
-            </LineButton>
+            </InkButton>
           )}
-          <LineLink href="/" onClick={handleHomeClick}>
+          <InkLink href="/" onClick={handleHomeClick}>
             홈으로 돌아가기
-          </LineLink>
-        </Actions>
+          </InkLink>
+        </InkButtonGroup>
       </Inner>
       <Me>
         <Character name="me" />

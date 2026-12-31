@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import styled from '@emotion/styled';
+import { InkAnchor, InkButton } from '@/components/common/InkButton';
 import Cat from '@/components/illustration/Cat';
 import Character from '@/components/illustration/Character';
 import { CharacterName } from '@/components/illustration/characters';
@@ -272,24 +273,19 @@ const ProjectLink = styled(Link)`
 
 const shortcutStyles = `
   position: absolute;
-  top: -2px;
+  top: -4px;
   right: 0;
   z-index: 2;
-  font-family: inherit;
+  min-height: 36px;
+  padding: 0 14px;
   font-size: 14px;
-  line-height: 44px;
-  color: ${theme.colors.ink};
-  text-decoration: underline;
-  text-decoration-color: ${theme.colors.olive};
-  text-decoration-thickness: 2px;
-  text-underline-offset: 7px;
 `;
 
-const InfoShortcut = styled.a`
+const InfoShortcut = styled(InkAnchor)`
   ${shortcutStyles}
 `;
 
-const CloseButton = styled.button`
+const CloseButton = styled(InkButton)`
   ${shortcutStyles}
 `;
 

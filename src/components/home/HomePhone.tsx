@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import styled from '@emotion/styled';
-import LineLink from '@/components/common/LineLink';
+import { InkLink } from '@/components/common/InkButton';
 import PageFrame from '@/components/common/layout/PageFrame';
 import Character from '@/components/illustration/Character';
 import GroundLine from '@/components/illustration/GroundLine';
@@ -256,9 +256,9 @@ function HomePhone({ people }: { people: HomePerson[] }) {
       <Profile>
         <Introduction />
         <PhoneCareers />
-        <LineLink href="#info" style={{ marginTop: 12 }}>
+        <InkLink href="#info" style={{ marginTop: 12 }}>
           다른 이력 보기
-        </LineLink>
+        </InkLink>
       </Profile>
 
       <section aria-labelledby="people-heading">
@@ -289,7 +289,7 @@ function HomePhone({ people }: { people: HomePerson[] }) {
           ))}
         </People>
         <PageFrame>
-          <LineLink href="/portfolio">Portfolio 전체 보기</LineLink>
+          <InkLink href="/portfolio">Portfolio 전체 보기</InkLink>
         </PageFrame>
       </section>
     </Root>
