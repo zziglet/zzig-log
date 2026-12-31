@@ -14,8 +14,8 @@ const Walker = styled.div`
 `;
 
 interface WalkingCatProps {
-  /** pointer: 마우스를 따라 걷는다. scroll: 페이지를 읽은 만큼 걷는다. */
-  follow: 'pointer' | 'scroll';
+  /** pointer: 마우스를 따라 걷는다. scroll: 페이지를 읽은 만큼 걷는다. wander: 혼자 오간다. */
+  follow: 'pointer' | 'scroll' | 'wander';
   className?: string;
 }
 
@@ -39,6 +39,7 @@ function WalkingCat({ follow, className }: WalkingCatProps) {
 
     let target = area.width / 2;
     if (reading) target = width * 0.6 + (area.width - width * 1.3) * progress;
+    else if (follow === 'wander') target = area.width * (still ? 0.5 : 0.5 + 0.38 * Math.sin(time / 1500));
     else if (pointer) target = Math.min(area.width - width, Math.max(width, pointer.x - area.left));
 
     const state = walk.current;

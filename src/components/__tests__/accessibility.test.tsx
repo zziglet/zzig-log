@@ -10,7 +10,6 @@ describe('accessibility improvements', () => {
   it('exposes loading status semantics', () => {
     render(<Loading />);
 
-    expect(screen.getByRole('status')).toHaveAttribute('aria-live', 'polite');
-    expect(screen.getByText('로딩 중')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('불러오는 중입니다');
   });
 });

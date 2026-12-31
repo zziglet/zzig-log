@@ -3,8 +3,9 @@
 import { useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { keyframes } from '@emotion/react';
 import styled from '@emotion/styled';
-import LineLink, { LineAnchor } from '@/components/common/LineLink';
+import { InkAnchor, InkButtonGroup, InkLink } from '@/components/common/InkButton';
 import PageFrame from '@/components/common/layout/PageFrame';
 import Character from '@/components/illustration/Character';
 import { CharacterName } from '@/components/illustration/characters';
@@ -50,16 +51,10 @@ const Message = styled.div`
 
   p {
     max-width: 360px;
-    margin: 18px 0 10px;
+    margin: 18px 0 20px;
     font-size: 16px;
     line-height: 1.75;
   }
-`;
-
-const Links = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 28px;
 `;
 
 const Sheet = styled.div`
@@ -68,7 +63,7 @@ const Sheet = styled.div`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px clamp(16px, 2.2vw, 30px);
-  padding: 22px clamp(18px, 2.2vw, 30px) 14px;
+  padding: 22px clamp(18px, 2.2vw, 30px);
   background-color: ${theme.colors.paper};
   ${theme.inkFrame}
 
@@ -127,12 +122,19 @@ const CardPicture = styled.span`
   }
 `;
 
+/** 한 사람이 차지하는 폭 12.14%(25% - 12.86%)에 사람 수를 곱한 만큼 가면 처음과 같은 모습이 된다. */
+const PASS_BY = keyframes`
+  to {
+    transform: translateX(${-12.14 * CROWD.length}%);
+  }
+`;
+
 const Crowd = styled.div`
   position: absolute;
   bottom: -2px;
   left: 50%;
   display: flex;
-  width: max(100%, 760px);
+  width: 100%;
   max-width: 1200px;
   transform: translateX(-50%);
 
@@ -144,6 +146,30 @@ const Crowd = styled.div`
 
   > :first-of-type {
     margin-left: -4.5%;
+  }
+
+  > [data-copy] {
+    display: none;
+  }
+
+  /* 좁은 화면에서는 다 서지 못하므로 줄지어 지나간다. */
+  ${theme.media.mobile} {
+    @media (prefers-reduced-motion: no-preference) {
+      left: 0;
+      width: max(130%, 760px);
+      transform: none;
+      animation: ${PASS_BY} 32s linear infinite;
+      will-change: transform;
+
+      /* 첫 사람을 화면 밖에 세워야 처음으로 돌아갈 때 이어져 보인다. */
+      > :first-of-type {
+        margin-left: -20%;
+      }
+
+      > [data-copy] {
+        display: block;
+      }
+    }
   }
 `;
 
@@ -185,12 +211,12 @@ function EndingSection({ post, project }: EndingSectionProps) {
             계속 듣습니다
           </h2>
           <p>사용자와 운영자의 이야기에서 문제를 찾고, 구현부터 출시와 운영까지 이어 가는 개발자입니다.</p>
-          <Links>
-            <LineAnchor href={`mailto:${EMAIL}`}>{EMAIL}</LineAnchor>
-            <LineAnchor href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+          <InkButtonGroup>
+            <InkAnchor href={`mailto:${EMAIL}`}>{EMAIL}</InkAnchor>
+            <InkAnchor href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
               GitHub
-            </LineAnchor>
-          </Links>
+            </InkAnchor>
+          </InkButtonGroup>
         </Message>
 
         <Sheet>
@@ -212,10 +238,10 @@ function EndingSection({ post, project }: EndingSectionProps) {
               thumbnail={project.thumbnail}
             />
           )}
-          <Links>
-            <LineLink href="/blog">블로그 읽기</LineLink>
-            <LineLink href="/portfolio">포트폴리오 자세히 보기</LineLink>
-          </Links>
+          <InkButtonGroup>
+            <InkLink href="/blog">블로그 읽기</InkLink>
+            <InkLink href="/portfolio">포트폴리오 자세히 보기</InkLink>
+          </InkButtonGroup>
         </Sheet>
       </Inner>
 
@@ -223,6 +249,11 @@ function EndingSection({ post, project }: EndingSectionProps) {
         <Crowd>
           {CROWD.map((name) => (
             <div key={name}>
+              <Character name={name} glad />
+            </div>
+          ))}
+          {CROWD.map((name) => (
+            <div key={name} data-copy="">
               <Character name={name} glad />
             </div>
           ))}

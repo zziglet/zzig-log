@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import styled from '@emotion/styled';
-import LineLink, { LineAnchor, LineButton } from '@/components/common/LineLink';
+import { InkAnchor, InkButton, InkButtonGroup, InkLink } from '@/components/common/InkButton';
 import NextStory from '@/components/common/layout/NextStory';
 import PageFrame from '@/components/common/layout/PageFrame';
 import PageHero from '@/components/common/layout/PageHero';
@@ -98,11 +98,8 @@ const Facts = styled.dl`
   }
 `;
 
-const Links = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 26px;
-  margin-top: 16px;
+const Links = styled(InkButtonGroup)`
+  margin-top: 20px;
 `;
 
 const Cover = styled(Image)`
@@ -146,7 +143,7 @@ function PortfolioDetailContent({ post, next }: PortfolioDetailContentProps) {
     <>
       <PageHero>
         <HeroInner>
-          <LineLink href="/portfolio">Portfolio 목록</LineLink>
+          <InkLink href="/portfolio">Portfolio 목록</InkLink>
           <Title data-long={name.length > 11}>{name}</Title>
           <Description>{description}</Description>
         </HeroInner>
@@ -178,18 +175,18 @@ function PortfolioDetailContent({ post, next }: PortfolioDetailContentProps) {
               </Facts>
               <Links>
                 {webUrl && (
-                  <LineAnchor href={webUrl} target="_blank" rel="noopener noreferrer">
+                  <InkAnchor data-primary="" href={webUrl} target="_blank" rel="noopener noreferrer">
                     서비스 보기
-                  </LineAnchor>
+                  </InkAnchor>
                 )}
                 {githubUrl && (
-                  <LineAnchor href={githubUrl} target="_blank" rel="noopener noreferrer">
+                  <InkAnchor href={githubUrl} target="_blank" rel="noopener noreferrer">
                     GitHub
-                  </LineAnchor>
+                  </InkAnchor>
                 )}
-                <LineButton type="button" onClick={() => copy(`${window.location.origin}/portfolio/${id}`)}>
+                <InkButton type="button" onClick={() => copy(`${window.location.origin}/portfolio/${id}`)}>
                   링크 복사
-                </LineButton>
+                </InkButton>
               </Links>
             </div>
           </Overview>

@@ -113,7 +113,7 @@ export function getProjectProfile(id: string): ProjectProfile {
   return PROJECT_PROFILES[id] ?? DEFAULT_PROFILE;
 }
 
-/** 홈에 서 있는 순서. 앞의 HOME_FEATURED_COUNT개는 스크롤하며 만나고, 나머지는 눌렀을 때만 만난다. */
+/** 홈에서 만나는 순서 */
 export const HOME_PROJECT_IDS = [
   '3e0b37c0-f882-805d-9f43-f726c7baf7c2', // Kioschool
   '3e0b37c0-f882-80d5-8249-cc28f2789119', // 유머스트알엔디 인턴쉽
@@ -123,5 +123,3 @@ export const HOME_PROJECT_IDS = [
   '3e0b37c0-f882-80c5-a2ee-ca95329a4cd4', // 학사정보시스템
   '3ebb37c0-f882-8072-9462-c9a4e9bd65be', // ReBorn
 ];
-
-export const HOME_FEATURED_COUNT = 3;

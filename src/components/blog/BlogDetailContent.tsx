@@ -4,7 +4,7 @@ import { ReactNode } from 'react';
 import Image from 'next/image';
 import styled from '@emotion/styled';
 import GiscusComments from '@/components/comments/GiscusComments';
-import LineLink, { LineButton } from '@/components/common/LineLink';
+import { InkButton, InkLink } from '@/components/common/InkButton';
 import NextStory from '@/components/common/layout/NextStory';
 import PageFrame from '@/components/common/layout/PageFrame';
 import PageHero from '@/components/common/layout/PageHero';
@@ -81,7 +81,7 @@ function BlogDetailContent({ post, next, children }: BlogDetailContentProps) {
     <>
       <PageHero>
         <HeroInner>
-          <LineLink href="/blog">Blog 목록</LineLink>
+          <InkLink href="/blog">Blog 목록</InkLink>
           <Title>{stripCategoryPrefix(title)}</Title>
           <Meta>
             {category}, {date}
@@ -109,9 +109,9 @@ function BlogDetailContent({ post, next, children }: BlogDetailContentProps) {
           {thumbnail && <Cover src={thumbnail} alt="" width={1200} height={675} unoptimized preload />}
           {children}
           <ArticleEnd>
-            <LineButton type="button" onClick={() => copy(`${window.location.origin}/blog/${id}`)}>
+            <InkButton type="button" onClick={() => copy(`${window.location.origin}/blog/${id}`)}>
               링크 복사
-            </LineButton>
+            </InkButton>
             <GiscusComments pagePath={`/blog/${id}`} pageTitle={title} />
           </ArticleEnd>
         </PageFrame>

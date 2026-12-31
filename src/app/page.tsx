@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import BlogSection from '@/components/home/BlogSection';
 import EndingSection from '@/components/home/EndingSection';
+import HomePhone from '@/components/home/HomePhone';
 import HomeStage from '@/components/home/HomeStage';
 import InfoSection from '@/components/home/InfoSection';
 import { SITE_DESCRIPTION, SITE_NAME } from '@/constants';
@@ -21,11 +22,13 @@ const RECENT_POST_COUNT = 3;
 
 export default async function HomePage() {
   const [projects, posts] = await Promise.all([getPortfolioPosts(), getBlogPosts()]);
-  const { people, featuredCount } = getHomePeople(projects);
+  const people = getHomePeople(projects);
 
   return (
     <>
-      <HomeStage people={people} featuredCount={featuredCount} />
+      {/* 화면 크기에 따라 하나만 보인다. */}
+      <HomeStage people={people} />
+      <HomePhone people={people} />
       <InfoSection />
       <BlogSection posts={posts.slice(0, RECENT_POST_COUNT)} />
       <EndingSection post={posts[0]} project={sortPortfolioPosts(projects)[0]} />

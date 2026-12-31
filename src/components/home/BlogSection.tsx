@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import styled from '@emotion/styled';
-import LineLink from '@/components/common/LineLink';
+import { InkLink } from '@/components/common/InkButton';
 import PageFrame from '@/components/common/layout/PageFrame';
 import DeskLamp from '@/components/illustration/DeskLamp';
 import { BlogPost } from '@/types/blog';
@@ -94,9 +94,9 @@ function BlogSection({ posts }: { posts: BlogPost[] }) {
               <b>{stripCategoryPrefix(title)}</b>
             </PostLink>
           ))}
-          <LineLink href="/blog" style={{ marginTop: 16 }}>
+          <InkLink href="/blog" style={{ marginTop: 16 }}>
             Blog 전체 보기
-          </LineLink>
+          </InkLink>
         </Posts>
         <Lamp />
       </Inner>

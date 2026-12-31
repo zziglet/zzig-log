@@ -2,31 +2,32 @@ import type { AnimationFrame } from '@/hooks/useAnimationLoop';
 
 const DEFAULT_HEAD_TOP = 192;
 const TALK_INTERVAL = 2800;
-/** 좁은 화면에서는 말풍선이 하나만 들어가므로 사람들과 나(-1)가 번갈아 말한다. */
+/** 지나가는 마우스에는 반응하지 않도록 이만큼 머물렀을 때 펼친다. */
+const HOVER_DELAY = 130;
+/** 태블릿에서는 말풍선이 하나만 들어가므로 사람들과 나(-1)가 번갈아 말한다. */
 const TALK_TURNS = [-1, 0, 1, 2, -1, 3, 4, -1, 5, 6];
+const SAY_SCALE = 0.62;
+const HINT_SCALE = 0.9;
+const MARGIN = 20;
 
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 const mix = (from: number, to: number, t: number) => from + (to - from) * t;
-const ease = (t: number) => t * t * (3 - 2 * t);
 
-interface StageOptions {
-  /** 스크롤하며 만나는 사람 수 */
-  stops: number;
-  /** 스크롤에 없는 사람을 만나거나(순서) 그만 만날 때(null) */
-  onPick: (index: number | null) => void;
+interface Point {
+  x: number;
+  y: number;
 }
 
 interface Rig {
   figure: SVGElement;
   eyes: Element | null;
   head: Element | null;
-  legs: SVGGElement[];
 }
 
 export interface StageController {
   layout: () => void;
   draw: (frame: AnimationFrame) => void;
-  /** 사람을 눌렀을 때 걷지 않고 바로 만난다. */
+  /** 그 사람의 이야기를 아래에 펼친다. */
   meet: (index: number) => void;
   leave: () => void;
 }
@@ -46,14 +47,14 @@ function drawBubble(left: number, top: number, right: number, bottom: number, ti
 }
 
 /**
- * 홈 첫 구간의 배치와 움직임. 매 프레임 바뀌는 값이 많아 React 상태를 거치지 않고 DOM을 직접 움직인다.
+ * 홈 첫 화면의 배치와 움직임. 매 프레임 바뀌는 값이 많아 React 상태를 거치지 않고 DOM을 직접 움직인다.
  * 요소는 data-stage 속성으로 찾고, 좌표는 가운데 놓인 data-stage="scene"의 왼쪽 위를 기준으로 한다.
+ * @param onPick 펼친 사람이 바뀔 때 부른다. 소개로 돌아가면 null이다.
  */
-export function createStageController(walk: HTMLElement, { stops, onPick }: StageOptions): StageController {
-  const all = <T extends Element = HTMLElement>(name: string) => [...walk.querySelectorAll<T>(`[data-stage='${name}']`)];
+export function createStageController(stage: HTMLElement, onPick: (index: number | null) => void): StageController {
+  const all = <T extends Element = HTMLElement>(name: string) => [...stage.querySelectorAll<T>(`[data-stage='${name}']`)];
   const one = <T extends Element = HTMLElement>(name: string) => all<T>(name)[0];
 
-  const view = one('view');
   const scene = one('scene');
   const paper = one('paper');
   const pagesBox = one('pages');
@@ -62,11 +63,10 @@ export function createStageController(walk: HTMLElement, { stops, onPick }: Stag
   const cat = one('cat');
   const hint = one('hint');
   const hintBubble = one<SVGPathElement>('hint-bubble');
-  const people = all('person').sort((a, b) => Number(a.dataset.index) - Number(b.dataset.index));
-  const backdrops = all('backdrop');
-  const boards = all('board');
+  const people = all('person');
   const says = all('say');
   const bubbles = all<SVGPathElement>('bubble');
+  /** 첫 장은 내 소개, 그다음은 사람들의 이야기 */
   const pages = all('page');
 
   const count = people.length;
@@ -77,7 +77,6 @@ export function createStageController(walk: HTMLElement, { stops, onPick }: Stag
     figure: figure.querySelector<SVGElement>('[data-character]')!,
     eyes: figure.querySelector('[data-eyes]'),
     head: figure.querySelector('[data-head]'),
-    legs: [...figure.querySelectorAll<SVGGElement>('[data-leg]')],
   }));
   const catBody = cat.firstElementChild as HTMLElement;
   const catLegs = [...cat.querySelectorAll<SVGGElement>('[data-leg]')];
@@ -86,33 +85,21 @@ export function createStageController(walk: HTMLElement, { stops, onPick }: Stag
 
   // 화면 크기에 따라 정해지는 값
   let width = 0;
-  let fullWidth = 0;
-  let height = 0;
-  let edge = 0;
-  let isSmall = false;
-  /** 가로로 눕힌 휴대폰처럼 낮은 화면 */
-  let isShort = false;
   let ground = 0;
   let unit = 1;
   let crowdScale = 1;
-  let boardWidth = 0;
-  let boardHeight = 0;
   let sayWidths: number[] = [];
   let sayHeights: number[] = [];
   let hintWidth = 0;
   let hintHeight = 0;
-  let scrollSpan = 1;
 
   // 움직이면서 바뀌는 값
   let picked: number | null = null;
-  let pickedAt = 0;
-  let isJumping = true;
-  let focusTarget: 'close' | number | null = null;
-  let position = 0;
-  let step = 0;
+  let hovered = -1;
+  let hoveredAt = 0;
+  let hasOpened = false;
   let lastTime = 0;
   let firstTime = 0;
-  let boardLean = 0;
   let hintOpacity = 0;
   let hintRight = 0;
   let catX = 0;
@@ -121,41 +108,30 @@ export function createStageController(walk: HTMLElement, { stops, onPick }: Stag
   let catFacing = 1;
   const metAt: number[] = Array(count).fill(0);
   const reveal: number[] = Array(count).fill(0);
+  const dims: number[] = Array(count).fill(1);
+  const pageOpacity: number[] = pages.map((_, index) => (index ? 0 : 1));
 
   const place = (element: HTMLElement, x: number, y: number, scaleX: number, opacity = 1, scaleY = scaleX) => {
     element.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${scaleX.toFixed(4)},${scaleY.toFixed(4)})`;
     element.style.opacity = String(opacity);
-    element.style.visibility = opacity < 0.01 || x > fullWidth * 1.3 || x < -fullWidth ? 'hidden' : 'visible';
+    element.style.visibility = opacity < 0.01 ? 'hidden' : 'visible';
   };
-
-  const getScroll = () => -walk.getBoundingClientRect().top;
 
   const layout = () => {
     width = scene.clientWidth;
-    height = view.clientHeight;
-    fullWidth = view.clientWidth;
+    const height = scene.clientHeight;
+    // 휴대폰에서는 이 화면을 숨기므로 크기가 0이다.
     if (!width || !height) return;
 
-    isShort = height < 520;
-    isSmall = width < 768;
-    edge = pagesBox.offsetLeft;
-    ground = Math.round(height * (isShort ? 0.52 : isSmall ? 0.53 : height > width ? 0.6 : 0.66));
+    ground = Math.round(height * (height > width ? 0.6 : 0.66));
     paper.style.top = `${ground}px`;
-    pagesBox.style.top = `${ground + (isShort ? 4 : isSmall ? 14 : 20)}px`;
+    pagesBox.style.top = `${ground + 20}px`;
 
-    unit = (isSmall ? Math.min(height * 0.21, 178) : height * 0.285) / 190;
+    unit = (height * 0.285) / 190;
     [...people, me].forEach((element) => (element.style.width = `${250 * unit}px`));
-    backdrops.forEach((element) => (element.style.width = `${520 * unit}px`));
     cat.style.width = `${130 * unit}px`;
 
-    boardWidth = isSmall ? width * 0.58 : Math.min(width * 0.47, (ground - (isShort ? 98 : 112)) * 1.7);
-    boardHeight = boardWidth / 1.7;
-    boards.forEach((element) => {
-      element.style.width = `${boardWidth}px`;
-      element.style.height = `${boardHeight}px`;
-    });
-
-    says.forEach((say) => (say.style.fontSize = `${isSmall ? Math.min(27, width / 14.5) : clamp(width * 0.034, 30, 46)}px`));
+    says.forEach((say) => (say.style.fontSize = `${clamp(width * 0.034, 30, 46)}px`));
     sayWidths = says.map((say) => say.offsetWidth);
     sayHeights = says.map((say) => say.offsetHeight);
     hintWidth = hint.offsetWidth;
@@ -163,161 +139,116 @@ export function createStageController(walk: HTMLElement, { stops, onPick }: Stag
 
     // 제목과 사람 머리 사이에 말풍선이 들어갈 자리를 남기고, 옆 사람과 포개지지 않을 만큼만 키운다.
     const freeHeight = ground - (title.offsetTop + title.offsetHeight);
-    const bubbleHeight = (sayHeights[0] ?? 0) * (isSmall ? 0.72 : 0.62) + 35;
-    const room = isSmall ? (width * 0.62) / 6 / (60 * unit) : (width * 0.53) / 6 / (96 * unit);
-    crowdScale = clamp((freeHeight - bubbleHeight) / (192 * 1.05 * unit), isShort ? 0.4 : 0.5, clamp(room, 0.5, isSmall ? 0.95 : 0.84));
+    const bubbleHeight = (sayHeights[0] ?? 0) * SAY_SCALE + 35;
+    const room = (width * 0.53) / 6 / (96 * unit);
+    crowdScale = clamp((freeHeight - bubbleHeight) / (192 * 1.05 * unit), 0.5, clamp(room, 0.5, 0.84));
 
-    scrollSpan = (walk.offsetHeight - height) / (stops + 0.25);
     if (!catX) catX = width * 0.34;
-    walk.dataset.ready = '';
+    stage.dataset.ready = '';
   };
 
-  const pick = (index: number | null, shouldFocus: boolean) => {
-    const previous = picked;
+  const pick = (index: number | null) => {
+    if (picked === index) return;
     picked = index;
-    pickedAt = window.scrollY;
-    isJumping = true;
-    focusTarget = !shouldFocus ? null : index !== null ? 'close' : previous;
+    if (index !== null) metAt[index] ||= performance.now();
     onPick(index);
   };
 
-  const meet = (index: number) => {
-    if (index >= stops) {
-      pick(index, true);
-      return;
-    }
-    isJumping = true;
-    window.scrollTo({ top: window.scrollY - getScroll() + scrollSpan * (index + 1) + (index < stops - 1 ? 2 : 0), behavior: 'instant' });
+  /** 마우스가 가리키는 사람. 없으면 -1이다. */
+  const findHovered = (pointer: Point | null, xs: number[], size: number): number => {
+    if (!pointer || pointer.y > ground || pointer.y < ground - 270 * size) return -1;
+    let closest = -1;
+    let best = 62 * unit;
+    xs.forEach((x, index) => {
+      const distance = Math.abs(pointer.x - x);
+      if (distance < best) {
+        best = distance;
+        closest = index;
+      }
+    });
+    return closest;
   };
 
-  const leave = () => {
-    if (picked !== null) pick(null, true);
+  const openHovered = (over: number, time: number, still: boolean) => {
+    if (over !== hovered) {
+      hovered = over;
+      hoveredAt = time;
+      hasOpened = false;
+    }
+    if (over < 0 || hasOpened || (!still && time - hoveredAt < HOVER_DELAY)) return;
+    // 한 번만 펼쳐야 Escape로 닫은 뒤에 바로 다시 열리지 않는다.
+    hasOpened = true;
+    pick(over);
   };
 
-  const findSpeaker = (time: number, still: boolean, pointer: { x: number; y: number } | null, xs: number[], size: number): number => {
-    if (position >= 0.5) return clamp(Math.round(position) - 1, 0, count - 1);
-    if (still && !pointer) return 0;
-
-    if (pointer && pointer.y <= ground) {
-      if (pointer.y < ground - 270 * size) return -1;
-      let closest = -1;
-      let best = 62 * unit;
-      xs.forEach((x, index) => {
-        const distance = Math.abs(pointer.x - x);
-        if (distance < best) {
-          best = distance;
-          closest = index;
-        }
-      });
-      return closest;
-    }
-
+  const findSpeaker = (time: number, still: boolean, pointer: Point | null): number => {
+    if (hovered >= 0) return hovered;
+    if (picked !== null) return picked;
+    if (pointer && pointer.y <= ground) return -1;
+    if (still) return 0;
     const turn = Math.floor((time - firstTime) / TALK_INTERVAL);
     return width < 1000 ? talkTurns[turn % talkTurns.length] : turn % count;
   };
 
   const draw = ({ time, still, pointer: rawPointer }: AnimationFrame) => {
     if (!width || !count) return;
-    const scroll = getScroll();
-    if (scroll > walk.offsetHeight) return;
-
-    // 다른 사람을 만나는 중에 스크롤하면 원래 자리로 돌아온다.
-    if (picked !== null && Math.abs(window.scrollY - pickedAt) > 24) pick(null, false);
-
     const origin = scene.getBoundingClientRect();
+    if (origin.bottom < 0) return;
+
     const pointer = rawPointer && { x: rawPointer.x - origin.left, y: rawPointer.y - origin.top };
     firstTime ||= time;
     const tick = clamp((time - (lastTime || time)) / 16.7, 0.5, 3);
     lastTime = time;
 
-    // 스크롤을 어디까지 걸었는지로 바꾼다. 0은 첫 화면, n은 n번째 사람 앞이다.
-    const raw = clamp(scroll / scrollSpan, 0, stops);
-    const passed = Math.max(0, Math.min(stops - 1, Math.floor(raw)));
-    const goal = picked !== null ? picked + 1 : stops ? passed + ease(clamp((raw - passed - 0.26) / 0.54)) : 0;
-    if (isJumping) {
-      isJumping = false;
-      position = goal;
-    }
-    const before = position;
-    const rest = goal - position;
-    position = still || Math.abs(rest) < 0.0005 ? goal : position + clamp(rest * 0.13 * tick, -0.085 * tick, 0.085 * tick);
-    const moved = position - before;
-    const away = ease(clamp(position));
-    step += moved * 26;
+    const size = unit * crowdScale;
+    const meX = width * 0.1;
+    const xs = people.map((_, index) => width * (0.4 + (0.53 * index) / Math.max(1, count - 1)));
+
+    openHovered(findHovered(pointer, xs, size), time, still);
+    const speaker = findSpeaker(time, still, pointer);
 
     // 이야기를 읽고 나면 표정이 풀린다.
     metAt.forEach((met, index) => {
-      if (!met && Math.abs(position - index - 1) < 0.05) metAt[index] = time;
       if (met && (still || time - met > 1600)) rigs[index].figure.dataset.glad = 'true';
     });
 
-    // 첫 화면에서는 모여 있고, 걸으면 한 명씩 만난다.
-    const gap = fullWidth * 1.05;
-    const meetX = width * (isSmall ? 0.27 : 0.215);
-    const xs = people.map((_, index) => {
-      const crowdX = width * ((isSmall ? 0.3 : 0.4) + ((isSmall ? 0.62 : 0.53) * index) / Math.max(1, count - 1));
-      return mix(crowdX, meetX + (index + 1 - Math.max(1, position)) * gap, away);
-    });
-    const size = unit * mix(crowdScale, isSmall ? 0.5 : 0.58, away);
-    const meX = mix(width * (isSmall ? 0.13 : 0.1), width * (isSmall ? 0.09 : 0.085), away);
-
     people.forEach((element, index) => {
-      const scale = size * (1 + 0.05 * reveal[index] * (1 - away));
-      place(element, xs[index] - 125 * scale, ground - 215 * scale, scale / unit);
-    });
-    backdrops.forEach((element, index) => {
-      const x = xs[index] + (index + 1 - position) * gap * 0.1 - 160 * size;
-      place(element, x, ground - 215 * size, size / unit, isSmall ? 0 : away);
-    });
-    boardLean = still ? 0 : mix(boardLean, pointer ? (pointer.x / width - 0.5) * -14 : 0, 0.08);
-    boards.forEach((element, index) => {
-      const x = width - boardWidth - edge + (index + 1 - position) * gap * 1.08 + boardLean * away;
-      place(element, x, ground - boardHeight - 21, 1, clamp((position - 0.25) * 3));
+      const scale = size * (1 + 0.05 * reveal[index]);
+      const dim = picked !== null && picked !== index ? 0.38 : 1;
+      dims[index] = still ? dim : mix(dims[index], dim, 0.16);
+      place(element, xs[index] - 125 * scale, ground - 215 * scale, scale / unit, dims[index]);
     });
     place(me, meX - 125 * size, ground - 215 * size, size / unit);
-    title.style.transform = `translate3d(${(-position * fullWidth * 0.75).toFixed(1)}px,0,0)`;
-    title.style.opacity = String(1 - clamp(position * 1.6));
-
-    // 누구의 마음을 읽는 중인지
-    const speaker = findSpeaker(time, still, pointer, xs, size);
-    const isMeeting = position >= 0.5;
-    const sayScale = mix(isSmall ? 0.72 : 0.62, isShort ? 0.66 : 0.86, away);
-    const padX = mix(isSmall ? 11 : 14, isSmall ? 14 : 20, away);
-    const padY = mix(5, isSmall ? 7 : 9, away);
-    const margin = isSmall ? 14 : 20;
 
     says.forEach((say, index) => {
-      const wanted = index === speaker && (!isMeeting || Math.abs(position - index - 1) < 0.3) ? 1 : 0;
+      const wanted = index === speaker ? 1 : 0;
       reveal[index] = still ? wanted : mix(reveal[index], wanted, wanted ? 0.09 : 0.14);
       const shown = reveal[index];
-      const sayWidth = sayWidths[index] * sayScale;
-      const metX = edge + padX + (index + 1 - position) * gap;
-      const openX = isMeeting ? metX : clamp(mix(xs[index] - sayWidth / 2, metX, away), margin + padX, width - sayWidth - margin - padX);
+      const sayWidth = sayWidths[index] * SAY_SCALE;
+      const getLeft = (person: number, textWidth: number) => clamp(xs[person] - textWidth / 2, MARGIN + 14, width - textWidth - MARGIN - 14);
 
       // 말하기 전에는 머리 위의 작은 낙서였다가 말풍선으로 커진다.
-      const open = Math.max(shown, away);
-      const grow = mix(0.24, 1, open);
-      const scaleY = sayScale * mix(0.8, 1, open);
-      const x = mix(xs[index] - (sayWidth * 0.24) / 2, openX, open);
-      const head = ground - headTops[index] * size * (1 + 0.05 * shown * (1 - away)) - 5;
-      const foot = mix(head - mix(4, 12, shown), isSmall ? ground - boardHeight - 32 : head - 16, away);
-      const y = foot - padY * open - sayHeights[index] * scaleY;
+      const grow = mix(0.24, 1, shown);
+      const scaleY = SAY_SCALE * mix(0.8, 1, shown);
+      const x = mix(xs[index] - (sayWidth * 0.24) / 2, getLeft(index, sayWidth), shown);
+      const head = ground - headTops[index] * size * (1 + 0.05 * shown) - 5;
+      const foot = head - mix(4, 12, shown);
+      const y = foot - 5 * shown - sayHeights[index] * scaleY;
       const bob = still ? 0 : Math.sin(time / 700 + index) * 2 * (1 - shown);
 
       // 말풍선과 겹치는 옆 사람의 낙서는 잠시 비켜 준다.
       let opacity = 1;
-      if (!isMeeting && index !== speaker && speaker >= 0) {
-        const speakerWidth = sayWidths[speaker] * sayScale;
-        const left = clamp(xs[speaker] - speakerWidth / 2, margin + padX, width - speakerWidth - margin - padX);
+      if (speaker >= 0 && index !== speaker) {
+        const speakerWidth = sayWidths[speaker] * SAY_SCALE;
+        const left = getLeft(speaker, speakerWidth);
         if (xs[index] > left - 46 && xs[index] < left + speakerWidth + 46) opacity = 1 - clamp(reveal[speaker] * 3);
       }
-      if (!isMeeting && speaker < 0 && xs[index] < hintRight + 34) opacity = 1 - clamp(hintOpacity * 3);
-      if (!isMeeting && isSmall && index % 2) opacity *= clamp(shown * 5);
-      place(say, x, y + bob, sayScale * grow, opacity, scaleY);
+      if (speaker < 0 && xs[index] < hintRight + 34) opacity = 1 - clamp(hintOpacity * 3);
+      place(say, x, y + bob, SAY_SCALE * grow, opacity, scaleY);
 
-      const bubbleOpacity = Math.abs(xs[index]) < fullWidth * 1.5 ? clamp(shown * 4 - 0.2) : 0;
+      const bubbleOpacity = clamp(shown * 4 - 0.2);
       bubbles[index].setAttribute('opacity', bubbleOpacity.toFixed(2));
-      if (bubbleOpacity) bubbles[index].setAttribute('d', drawBubble(x - padX, y - padY, x + sayWidth * grow + padX, foot, xs[index], head));
+      if (bubbleOpacity) bubbles[index].setAttribute('d', drawBubble(x - 14, y - 5, x + sayWidth * grow + 14, foot, xs[index], head));
 
       const { scribble, text } = lines[index];
       if (scribble) {
@@ -327,19 +258,17 @@ export function createStageController(walk: HTMLElement, { stops, onPick }: Stag
       if (text) text.style.clipPath = `inset(-20% ${((1 - shown) * 100).toFixed(1)}% -20% 0)`;
     });
 
-    const hintScale = isShort ? 0.7 : isSmall ? 0.8 : 0.9;
-    const hintWanted = position < 0.3 && (width >= 1000 || speaker < 0) ? 1 : 0;
+    const hintWanted = width >= 1000 || speaker < 0 ? 1 : 0;
     hintOpacity = still ? hintWanted : mix(hintOpacity, hintWanted, 0.14);
-    const hintX = clamp(meX - (hintWidth * hintScale) / 2, margin + 12, width - hintWidth * hintScale - 26);
+    const hintX = clamp(meX - (hintWidth * HINT_SCALE) / 2, MARGIN + 12, width - hintWidth * HINT_SCALE - 26);
     const hintFoot = ground - 196 * size - 17;
-    const hintShown = hintOpacity * clamp(1 - position * 3);
-    hintRight = hintX + hintWidth * hintScale + 12;
-    place(hint, hintX, hintFoot - 5 - hintHeight * hintScale, hintScale, hintShown);
-    hintBubble.setAttribute('opacity', hintShown.toFixed(2));
-    hintBubble.setAttribute('d', drawBubble(hintX - 12, hintFoot - 10 - hintHeight * hintScale, hintRight, hintFoot, meX, hintFoot + 12));
+    hintRight = hintX + hintWidth * HINT_SCALE + 12;
+    place(hint, hintX, hintFoot - 5 - hintHeight * HINT_SCALE, HINT_SCALE, hintOpacity);
+    hintBubble.setAttribute('opacity', hintOpacity.toFixed(2));
+    hintBubble.setAttribute('d', drawBubble(hintX - 12, hintFoot - 10 - hintHeight * HINT_SCALE, hintRight, hintFoot, meX, hintFoot + 12));
 
-    // 시선과 걸음. 마우스가 없으면 나와 말하는 사람이 서로를 본다.
-    rigs.forEach(({ eyes, head, legs }, index) => {
+    // 마우스가 없으면 나와 말하는 사람이 서로를 본다.
+    rigs.forEach(({ eyes, head }, index) => {
       const isMe = index === count;
       const x = isMe ? meX : xs[index];
       const y = ground - 150 * size;
@@ -349,30 +278,26 @@ export function createStageController(walk: HTMLElement, { stops, onPick }: Stag
       const nod = still ? 0 : Math.sin(time / 900 + index * 1.7) * 1.2;
       eyes?.setAttribute('transform', `translate(${(Math.cos(angle) * 4.6 * reach).toFixed(1)} ${(Math.sin(angle) * 3.6 * reach).toFixed(1)})`);
       head?.setAttribute('transform', `rotate(${(Math.cos(angle) * 3 * reach + nod).toFixed(2)} 0 -122)`);
-
-      const stride = isMe || position < 1 ? clamp(Math.abs(moved) * 260) : 0;
-      legs.forEach((leg, side) =>
-        leg.setAttribute('transform', `rotate(${(Math.sin(step + side * Math.PI) * 24 * stride).toFixed(1)} ${leg.dataset.leg} -50)`),
-      );
     });
 
+    const openPage = picked === null ? 0 : picked + 1;
     pages.forEach((page, index) => {
-      const opacity = clamp(1 - Math.abs(position - index) * 2.6);
-      page.style.opacity = opacity.toFixed(2);
-      page.style.visibility = opacity < 0.02 ? 'hidden' : 'visible';
-      page.style.transform = `translateY(${((position - index) * -24).toFixed(1)}px)`;
-      marks[index]?.style.setProperty('--mark', `${(clamp((opacity - 0.55) / 0.4) * 100).toFixed(0)}%`);
+      // 두 장의 글이 겹쳐 보이지 않도록 앞 장은 바로 치우고 새 장만 서서히 띄운다.
+      pageOpacity[index] = index !== openPage ? 0 : still ? 1 : mix(pageOpacity[index], 1, 0.16);
+      page.style.opacity = pageOpacity[index].toFixed(2);
+      page.style.visibility = index === openPage ? 'visible' : 'hidden';
+      marks[index]?.style.setProperty('--mark', `${(clamp((pageOpacity[index] - 0.55) / 0.4) * 100).toFixed(0)}%`);
     });
 
     // 고양이는 다이어리 윗선을 따라 마우스를 쫓아온다.
-    const catGoal = pointer ? clamp(pointer.x, 40, width - 40) : width * (isSmall ? 0.4 : 0.33 + 0.05 * Math.sin(time / 4200));
+    const catGoal = pointer ? clamp(pointer.x, 40, width - 40) : width * (0.33 + 0.05 * Math.sin(time / 4200));
     const distance = catGoal - catX;
     const wantedSpeed = Math.abs(distance) > 46 ? Math.sign(distance) * Math.min(4.6, Math.abs(distance) * 0.03) : 0;
     catSpeed = still ? 0 : mix(catSpeed, wantedSpeed, 0.12);
     catX = still ? catGoal : catX + catSpeed * tick;
     catStep += Math.abs(catSpeed) * 0.13 * tick;
     if (Math.abs(catSpeed) > 0.3) catFacing = Math.sign(catSpeed);
-    const catScale = mix(isSmall ? 0.8 : Math.min(1, crowdScale / 0.8), 0.6, away);
+    const catScale = Math.min(1, crowdScale / 0.8);
     place(cat, catX - 65 * unit * catScale, ground - 75 * unit * catScale, catScale);
     catBody.style.transform = `scaleX(${catFacing})`;
     const catStride = 26 * clamp(Math.abs(catSpeed) / 1.5);
@@ -380,14 +305,7 @@ export function createStageController(walk: HTMLElement, { stops, onPick }: Stag
       leg.setAttribute('transform', `rotate(${(Math.sin(catStep + (index % 2) * Math.PI) * catStride).toFixed(1)} ${leg.dataset.leg} -16)`),
     );
     catTail?.setAttribute('transform', `rotate(${(still ? 0 : Math.sin(time / 420) * 9).toFixed(1)} -26 -24)`);
-
-    // 누른 사람이 화면 밖으로 나가 초점을 잃으므로, 도착한 뒤에 쓸 버튼으로 옮긴다.
-    if (focusTarget !== null) {
-      const target = focusTarget === 'close' ? one('close') : people[focusTarget];
-      focusTarget = null;
-      target?.focus({ preventScroll: true });
-    }
   };
 
-  return { layout, draw, meet, leave };
+  return { layout, draw, meet: pick, leave: () => pick(null) };
 }
