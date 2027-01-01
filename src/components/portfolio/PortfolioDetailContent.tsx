@@ -6,7 +6,7 @@ import { InkAnchor, InkButton, InkButtonGroup, InkLink } from '@/components/comm
 import NextStory from '@/components/common/layout/NextStory';
 import PageFrame from '@/components/common/layout/PageFrame';
 import PageHero from '@/components/common/layout/PageHero';
-import ReadingTrack from '@/components/common/layout/ReadingTrack';
+import GroundLine from '@/components/illustration/GroundLine';
 import Character from '@/components/illustration/Character';
 import Scene from '@/components/illustration/Scene';
 import PortfolioMarkdownContent from '@/components/portfolio/PortfolioMarkdownContent';
@@ -155,7 +155,7 @@ function PortfolioDetailContent({ post, next }: PortfolioDetailContentProps) {
         </Stage>
       </PageHero>
 
-      <article>
+      <article style={{ position: 'relative', zIndex: 1 }}>
         <PageFrame style={{ paddingTop: 64, paddingBottom: 110 }}>
           <Overview>
             {summary && <PortfolioMarkdownContent content={summary} />}
@@ -202,7 +202,7 @@ function PortfolioDetailContent({ post, next }: PortfolioDetailContentProps) {
             </Story>
           )}
         </PageFrame>
-        <ReadingTrack />
+        <GroundLine />
       </article>
 
       {next && nextProfile && (

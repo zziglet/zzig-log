@@ -247,7 +247,7 @@ function HomePhone({ people }: { people: HomePerson[] }) {
             </LivelyCharacters>
           </Me>
           <CatPath>
-            <Pet follow="wander" />
+            <Pet />
           </CatPath>
         </Ground>
         <GroundLine />

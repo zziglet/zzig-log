@@ -4,7 +4,6 @@ import styled from '@emotion/styled';
 import PageFrame from '@/components/common/layout/PageFrame';
 import PageHero from '@/components/common/layout/PageHero';
 import DeskLamp from '@/components/illustration/DeskLamp';
-import WalkingCat from '@/components/illustration/WalkingCat';
 import { theme } from '@/styles/theme';
 
 const Inner = styled(PageFrame)`
@@ -26,11 +25,6 @@ const Lamp = styled(DeskLamp)`
   width: clamp(210px, 36vw, 440px);
 `;
 
-const HeroCat = styled(WalkingCat)`
-  bottom: -2px;
-  width: clamp(48px, 5vw, 62px);
-`;
-
 function BlogHero() {
   return (
     <PageHero>
@@ -42,7 +36,6 @@ function BlogHero() {
         </Title>
       </Inner>
       <Lamp />
-      <HeroCat follow="pointer" />
     </PageHero>
   );
 }

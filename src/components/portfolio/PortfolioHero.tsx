@@ -4,7 +4,6 @@ import styled from '@emotion/styled';
 import PageFrame from '@/components/common/layout/PageFrame';
 import PageHero from '@/components/common/layout/PageHero';
 import Character from '@/components/illustration/Character';
-import WalkingCat from '@/components/illustration/WalkingCat';
 import { theme } from '@/styles/theme';
 
 const Inner = styled(PageFrame)`
@@ -26,11 +25,6 @@ const Me = styled.div`
   width: clamp(84px, 9vw, 116px);
 `;
 
-const HeroCat = styled(WalkingCat)`
-  bottom: -2px;
-  width: clamp(48px, 5vw, 62px);
-`;
-
 function PortfolioHero() {
   return (
     <PageHero>
@@ -44,7 +38,6 @@ function PortfolioHero() {
       <Me>
         <Character name="me" />
       </Me>
-      <HeroCat follow="pointer" />
     </PageHero>
   );
 }

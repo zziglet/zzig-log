@@ -8,7 +8,7 @@ import { InkButton, InkLink } from '@/components/common/InkButton';
 import NextStory from '@/components/common/layout/NextStory';
 import PageFrame from '@/components/common/layout/PageFrame';
 import PageHero from '@/components/common/layout/PageHero';
-import ReadingTrack from '@/components/common/layout/ReadingTrack';
+import GroundLine from '@/components/illustration/GroundLine';
 import Character from '@/components/illustration/Character';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
 import { BlogPost } from '@/types/blog';
@@ -104,7 +104,7 @@ function BlogDetailContent({ post, next, children }: BlogDetailContentProps) {
         </Me>
       </PageHero>
 
-      <article>
+      <article style={{ position: 'relative', zIndex: 1 }}>
         <PageFrame style={{ paddingTop: 64, paddingBottom: 110 }}>
           {thumbnail && <Cover src={thumbnail} alt="" width={1200} height={675} unoptimized preload />}
           {children}
@@ -115,7 +115,7 @@ function BlogDetailContent({ post, next, children }: BlogDetailContentProps) {
             <GiscusComments pagePath={`/blog/${id}`} pageTitle={title} />
           </ArticleEnd>
         </PageFrame>
-        <ReadingTrack />
+        <GroundLine />
       </article>
 
       {next && <NextStory href={`/blog/${next.id}`} label="다음 글" headline={stripCategoryPrefix(next.title)} character="reader" />}
