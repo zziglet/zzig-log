@@ -5,7 +5,6 @@ import styled from '@emotion/styled';
 import PageFrame from '@/components/common/layout/PageFrame';
 import PageHero from '@/components/common/layout/PageHero';
 import Character from '@/components/illustration/Character';
-import WalkingCat from '@/components/illustration/WalkingCat';
 import { theme } from '@/styles/theme';
 import { InkButton, InkButtonGroup, InkLink } from './InkButton';
 
@@ -39,11 +38,6 @@ const Me = styled.div`
   right: clamp(16px, 8vw, 130px);
   bottom: -2px;
   width: clamp(130px, 17vw, 210px);
-`;
-
-const HeroCat = styled(WalkingCat)`
-  bottom: -2px;
-  width: clamp(48px, 5vw, 62px);
 `;
 
 interface ErrorFallbackProps {
@@ -84,7 +78,6 @@ function ErrorFallback({ title = '문제가 발생했습니다', description, on
       <Me>
         <Character name="me" />
       </Me>
-      <HeroCat follow="pointer" />
     </PageHero>
   );
 }
