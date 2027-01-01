@@ -1,52 +1,42 @@
-﻿'use client';
+'use client';
 
 import styled from '@emotion/styled';
+import PageFrame from '@/components/common/layout/PageFrame';
+import PageHero from '@/components/common/layout/PageHero';
+import WalkingCat from '@/components/illustration/WalkingCat';
 import { theme } from '@/styles/theme';
 
+/** 글이 열릴 때 푸터가 크게 움직이지 않도록 한 화면을 채운다. */
 const Container = styled.div`
+  min-height: 100vh;
+`;
+
+const Inner = styled(PageFrame)`
   display: flex;
-  justify-content: center;
   align-items: center;
-  width: 100%;
-  height: 300px;
-  gap: 8px;
+  height: clamp(218px, calc(44vh - 72px), 298px);
 `;
 
-const Dot = styled.div<{ delay: string }>`
-  width: 16px;
-  height: 16px;
-  background-color: ${theme.colors.peach[400]};
-  border-radius: 50%;
-  animation: bounce 0.6s infinite alternate;
-  animation-delay: ${(props) => props.delay};
-
-  @keyframes bounce {
-    to {
-      opacity: 0.3;
-      transform: translateY(-8px);
-    }
-  }
+const Message = styled.p`
+  margin: 0;
+  ${theme.handwriting}
+  font-size: clamp(26px, 3.4vw, 40px);
 `;
 
-const VisuallyHiddenText = styled.span`
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+const LoadingCat = styled(WalkingCat)`
+  bottom: -2px;
+  width: clamp(48px, 5vw, 62px);
 `;
 
 function Loading() {
   return (
-    <Container role="status" aria-live="polite">
-      <VisuallyHiddenText>로딩 중</VisuallyHiddenText>
-      <Dot delay="0s" aria-hidden="true" />
-      <Dot delay="0.2s" aria-hidden="true" />
-      <Dot delay="0.4s" aria-hidden="true" />
+    <Container>
+      <PageHero>
+        <Inner>
+          <Message role="status">불러오는 중입니다</Message>
+        </Inner>
+        <LoadingCat follow="wander" />
+      </PageHero>
     </Container>
   );
 }

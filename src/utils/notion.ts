@@ -104,7 +104,7 @@ function getFileThumbnail(props: NotionProperties, key: string, pageId: string):
   const prop = props[key];
   if (prop?.type !== 'files' || !prop.files[0]) return null;
   const file = prop.files[0];
-  return file.type === 'file' ? getNotionPageThumbnailPath(pageId) : file.type === 'external' ? file.external.url : null;
+  return file.type === 'file' ? getNotionPageThumbnailPath(pageId, file.file.url) : file.type === 'external' ? file.external.url : null;
 }
 
 const BLOG_STATUS_PROPERTY = 'status';

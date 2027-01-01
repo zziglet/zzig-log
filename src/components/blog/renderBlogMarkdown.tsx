@@ -3,7 +3,7 @@ import Markdown from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
 import rehypeRaw from 'rehype-raw';
 import remarkGfm from 'remark-gfm';
-import { MarkdownHeading, rehypeCollectHeadings } from '@/utils/markdown';
+import { MarkdownHeading, rehypeCollectHeadings, rehypeFigures } from '@/utils/markdown';
 
 interface RenderedMarkdown {
   body: ReactElement;
@@ -19,7 +19,7 @@ export function renderBlogMarkdown(content: string): RenderedMarkdown {
   const body = Markdown({
     children: content,
     remarkPlugins: [remarkGfm],
-    rehypePlugins: [rehypeRaw, [rehypeCollectHeadings, headings], rehypeHighlight],
+    rehypePlugins: [rehypeRaw, rehypeFigures, [rehypeCollectHeadings, headings], rehypeHighlight],
   });
 
   return { body, headings };

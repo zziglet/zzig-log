@@ -88,7 +88,11 @@ function errorResponse(message: string, status: number): Response {
   return Response.json({ error: message }, { status, headers: { 'Cache-Control': 'no-store' } });
 }
 
-export async function serveNotionImage(resolveUrl: () => Promise<string | null>, fetcher: ImageFetcher = fetch): Promise<Response> {
+export async function serveNotionImage(
+  resolveUrl: () => Promise<string | null>,
+  fetcher: ImageFetcher = fetch,
+  cacheControl: string = NOTION_IMAGE_CACHE_CONTROL,
+): Promise<Response> {
   try {
     const sourceUrl = await resolveUrl();
     if (!sourceUrl) return errorResponse('Notion image not found', 404);
@@ -105,7 +109,7 @@ export async function serveNotionImage(resolveUrl: () => Promise<string | null>,
       status: 200,
       headers: {
         'Content-Type': contentType,
-        'Cache-Control': NOTION_IMAGE_CACHE_CONTROL,
+        'Cache-Control': cacheControl,
       },
     });
   } catch (error) {

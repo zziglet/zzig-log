@@ -3,198 +3,137 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import styled from '@emotion/styled';
-import { theme } from '@/styles/theme';
-import { BlogPost } from '@/types/blog';
 import { IMAGE_QUALITY } from '@/constants';
+import { BlogPost } from '@/types/blog';
+import { splitDate, stripCategoryPrefix } from '@/utils/blog';
+import { theme } from '@/styles/theme';
 
-const ItemLink = styled(Link)`
-  text-decoration: none;
-  color: inherit;
-  display: block;
-`;
-
-const ItemContainer = styled.article`
-  width: 100%;
-  padding: 16px 0;
-  box-sizing: border-box;
-  display: flex;
-  align-items: flex-start;
+const Row = styled(Link)`
+  display: grid;
   gap: 14px;
-  cursor: pointer;
-  border-bottom: 1px solid ${theme.colors.border.light};
-  transition: opacity 0.15s ease-in-out;
+  padding: 30px 0;
+  color: ${theme.colors.ink};
+  border-bottom: 2px solid ${theme.colors.border.medium};
+
+  &:hover [data-part='title'],
+  &:focus-visible [data-part='title'] {
+    background-size: 100% 36%;
+  }
 
   ${theme.media.tablet} {
-    padding: 20px 0;
-    gap: 24px;
+    grid-template-columns: 104px minmax(0, 1fr) 220px;
+    gap: 0 28px;
+    align-items: center;
   }
 
   ${theme.media.desktop} {
-    padding: 24px 0;
-    gap: 28px;
-  }
-
-  &:hover {
-    opacity: 0.75;
+    grid-template-columns: 130px minmax(0, 1fr) 260px;
+    gap: 0 36px;
+    align-items: center;
+    padding: 34px 0;
   }
 `;
 
-const baseThumbnailStyles = `
-  width: 80px;
-  height: 80px;
-  border-radius: 8px;
-  flex-shrink: 0;
+const DateText = styled.time`
+  ${theme.handwriting}
+  font-size: 24px;
+  line-height: 1.1;
+
+  span {
+    margin-left: 10px;
+    font-family: var(--font-suit), sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: ${theme.colors.moss};
+  }
 
   ${theme.media.tablet} {
-    width: 140px;
-    height: 140px;
-    border-radius: 10px;
+    font-size: 32px;
   }
 
   ${theme.media.desktop} {
-    width: 164px;
-    height: 164px;
-    border-radius: 12px;
+    font-size: 38px;
+  }
+
+  @media (min-width: 768px) {
+    span {
+      display: block;
+      margin: 4px 0 0;
+    }
   }
 `;
 
-const ThumbnailWrapper = styled.div`
-  ${baseThumbnailStyles}
+const Heading = styled.h2`
+  margin: 0;
+  font-size: clamp(19px, 1.9vw, 25px);
+  font-weight: 700;
+  line-height: 1.5;
+`;
+
+const TitleText = styled.span`
+  background: linear-gradient(${theme.colors.butter}, ${theme.colors.butter}) 0 84% / 0% 36% no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 0.5s;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+`;
+
+const Meta = styled.p`
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: ${theme.colors.moss};
+`;
+
+const Picture = styled.span`
   position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   background-color: ${theme.colors.background.layer1};
-`;
+  ${theme.inkFrame}
 
-const Placeholder = styled.div`
-  ${baseThumbnailStyles}
-  background-color: ${theme.colors.background.layer2};
-`;
-
-const ContentWrapper = styled.div`
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 6px;
-  min-height: 80px;
-
-  ${theme.media.tablet} {
-    gap: 8px;
-    min-height: 140px;
+  img {
+    object-fit: cover;
   }
 
-  ${theme.media.desktop} {
-    gap: 10px;
-    min-height: 164px;
+  ${theme.media.mobile} {
+    order: -1;
   }
-`;
-
-const Title = styled.div`
-  margin: 0;
-  font-size: ${theme.textSizes.body.md};
-  font-weight: 600;
-  color: ${theme.colors.text.body};
-  line-height: 1.4;
-  word-break: keep-all;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-
-  ${theme.media.tablet} {
-    font-size: ${theme.textSizes.body.lg};
-  }
-
-  ${theme.media.desktop} {
-    font-size: ${theme.textSizes.body.lg};
-  }
-`;
-
-const SubTitle = styled.div`
-  margin: 0;
-  font-size: ${theme.textSizes.body.xs};
-  font-weight: 400;
-  color: ${theme.colors.text.disabled};
-  line-height: 1.4;
-  word-break: keep-all;
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-
-  ${theme.media.tablet} {
-    font-size: ${theme.textSizes.body.sm};
-    -webkit-line-clamp: 2;
-  }
-
-  ${theme.media.desktop} {
-    font-size: ${theme.textSizes.body.sm};
-    -webkit-line-clamp: 2;
-  }
-`;
-
-const MetaRow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: auto;
-`;
-
-const DateText = styled.span`
-  font-size: ${theme.textSizes.body.xs};
-  color: ${theme.colors.text.disabled};
-  font-weight: 400;
-`;
-
-const CategoryText = styled.span`
-  font-size: ${theme.textSizes.body.xs};
-  color: ${theme.colors.cream[600]};
-  font-weight: 500;
-`;
-
-const Dot = styled.span`
-  font-size: ${theme.textSizes.body.xs};
-  color: ${theme.colors.text.disabled};
 `;
 
 interface BlogItemProps {
   post: BlogPost;
+  /** 첫 화면에 보이는 사진은 먼저 불러온다. */
+  priority?: boolean;
 }
 
-function BlogItem({ post }: BlogItemProps) {
+function BlogItem({ post, priority = false }: BlogItemProps) {
   const { id, title, subtitle, thumbnail, date, category } = post;
+  const { day, year } = splitDate(date);
 
   return (
-    <ItemLink href={`/blog/${id}`}>
-      <ItemContainer>
-        {thumbnail ? (
-          <ThumbnailWrapper>
-            <Image
-              src={thumbnail}
-              alt=""
-              aria-hidden="true"
-              fill
-              sizes="(max-width: 767px) 80px, (max-width: 1023px) 140px, 164px"
-              quality={IMAGE_QUALITY}
-              style={{ objectFit: 'cover' }}
-            />
-          </ThumbnailWrapper>
-        ) : (
-          <Placeholder />
-        )}
-
-        <ContentWrapper>
-          <Title>{title}</Title>
-          {subtitle && <SubTitle>{subtitle}</SubTitle>}
-          <MetaRow>
-            <CategoryText>{category}</CategoryText>
-            <Dot>&middot;</Dot>
-            <DateText>{date}</DateText>
-          </MetaRow>
-        </ContentWrapper>
-      </ItemContainer>
-    </ItemLink>
+    <Row href={`/blog/${id}`}>
+      <DateText dateTime={date.replaceAll('.', '-')}>
+        {day}
+        <span>{year}</span>
+      </DateText>
+      <div>
+        <Heading>
+          <TitleText data-part="title">{stripCategoryPrefix(title)}</TitleText>
+        </Heading>
+        <Meta>{[category, subtitle].filter(Boolean).join(', ')}</Meta>
+      </div>
+      {thumbnail && (
+        <Picture>
+          <Image src={thumbnail} alt="" fill sizes="(max-width: 767px) 100vw, 420px" quality={IMAGE_QUALITY} preload={priority} />
+        </Picture>
+      )}
+    </Row>
   );
 }
 

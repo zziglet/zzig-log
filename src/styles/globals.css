@@ -4,12 +4,20 @@
   line-height: 1.5;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   min-height: 100vh;
   font-family: var(--font-suit);
   font-size: var(--body--md);
   text-rendering: optimizeSpeed;
   background-color: var(--background--base);
+  color: var(--ink);
+  cursor: var(--cursor--default);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   word-break: keep-all;
@@ -32,6 +40,26 @@ a {
   color: inherit;
 }
 
+/* 컴포넌트에서 지정한 cursor: pointer보다 우선한다. */
+a,
+a *,
+button:not(:disabled),
+button:not(:disabled) * {
+  cursor: var(--cursor--link) !important;
+}
+
+/* 올리면 그 사람의 이야기를 읽는 링크 */
+a[data-cursor='read'],
+a[data-cursor='read'] * {
+  cursor: var(--cursor--read) !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--olive);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
 button {
   border: 0;
   background: transparent;
@@ -40,107 +68,45 @@ button {
 }
 
 :root {
-  /* Color styles */
-  --cream_50: #f6f1dd;
-  --cream_100: #ebe0b3;
-  --cream_200: #dad0a6;
-  --cream_300: #c3ba94;
-  --cream_400: #a9a180;
-  --cream_500: #8e876b;
-  --cream_600: #726c55;
-  --cream_700: #565240;
-  --cream_800: #3a372a;
-  --cream_900: #201e16;
-  --cream_950: #12110b;
+  /* 다이어리 색 */
+  --ink: #33372a; /* 글자와 선 */
+  --moss: #5d6640; /* 보조 글자 */
+  --olive: #6d7748;
+  --butter: #ead68f; /* 형광펜 */
+  --paper: #fbf8ec;
+  --sky: #dce2c8;
+  --rule: #e3e2cb; /* 종이의 줄 */
 
-  --peach_50: #f9efe9;
-  --peach_100: #f3ded2;
-  --peach_200: #ecc4aa;
-  --peach_300: #e7af85;
-  --peach_400: #d1986a;
-  --peach_500: #b18059;
-  --peach_600: #8f6746;
-  --peach_700: #6d4d34;
-  --peach_800: #4a3422;
-  --peach_900: #291b10;
-  --peach_950: #190f07;
+  --cursor--default:
+    url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20fill%3D%22none%22%20stroke%3D%22%2333372a%22%20stroke-width%3D%222.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%2C4C12%2C8%2019%2C12%2026%2C17C22%2C18%2019%2C18.500%2016%2C19.500C18%2C23%2019.500%2C26%2021%2C29.500C19.500%2C31%2018%2C31.500%2016.500%2C31.500C15%2C28%2013.500%2C25%2012%2C22C10%2C24%208%2C26%206%2C28.500C5%2C20%204.500%2C12%205%2C4Z%22%20fill%3D%22%23fbf8ec%22/%3E%3C/svg%3E')
+      5 4,
+    auto;
+  --cursor--link:
+    url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20fill%3D%22none%22%20stroke%3D%22%2333372a%22%20stroke-width%3D%222.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%2C4C12%2C8%2019%2C12%2026%2C17C22%2C18%2019%2C18.500%2016%2C19.500C18%2C23%2019.500%2C26%2021%2C29.500C19.500%2C31%2018%2C31.500%2016.500%2C31.500C15%2C28%2013.500%2C25%2012%2C22C10%2C24%208%2C26%206%2C28.500C5%2C20%204.500%2C12%205%2C4Z%22%20fill%3D%22%23e6cd86%22/%3E%3Cpath%20d%3D%22M26%2C5L24%2C9M32%2C11L28%2C12.500M33%2C20L29%2C18.500%22/%3E%3C/svg%3E')
+      5 4,
+    pointer;
+  --cursor--read:
+    url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20fill%3D%22none%22%20stroke%3D%22%2333372a%22%20stroke-width%3D%222.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2214%22%20r%3D%2210%22%20fill%3D%22%23fbf8ec%22%20fill-opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M21.500%2C21.500L31%2C31%22%20stroke-width%3D%224.600%22/%3E%3Cpath%20d%3D%22M9%2C12C10%2C9.500%2012%2C8.500%2014%2C8.500%22%20stroke-width%3D%221.800%22/%3E%3C/svg%3E')
+      14 14,
+    pointer;
 
-  --border--light: #dbdbdb;
-  --border--medium: #bababa;
-  --border--heavy: #9d9d9d;
+  --border--light: #d9dabb;
+  --border--medium: #c9cbaa;
 
-  --text--disabled: #9d9d9d;
-  --text--body: #1b1b1b;
-  --text--title: #121212;
+  --background--base: var(--paper);
+  --background--layer_1: #e6e6d2;
 
-  --background--base: #fafafa;
-  --background--layer_1: #d9d9d9;
-  --background--layer_2: #f6f1dd;
-
-  --danger_surface: #fcedec;
-  --danger_border: #f9d5d2;
-  --danger_base: #b13b28;
-  --danger_text: #922f1f;
-
-  --success_border: #aeca6a;
-  --success_base: #5e6e37;
-  --success_text: #475428;
-
-  --warning_border: #ecd08a;
-  --warning_base: #94650f;
-  --warning_text: #6f4a0c;
-
-  --information_surface: #eaf1f8;
-  --information_border: #c9dcec;
-  --information_base: #356a96;
-  --information_text: #28527a;
-
-  /* Text-size styles (Desktop, >= 1024px) */
-  --heading--7xl: 6.4rem; /* 64px */
-  --heading--5xl: 4.8rem; /* 48px */
-  --heading--4xl: 3.6rem; /* 36px */
-  --heading--3xl: 3rem; /* 30px */
-  --heading--2xl: 2.4rem; /* 24px */
-  --heading--xl: 2rem; /* 20px */
-
-  --body--2xl: 1.8rem; /* 18px */
-  --body--xl: 1.6rem; /* 16px */
-  --body--lg: 1.5rem; /* 15px */
+  /* 글자 크기 */
   --body--md: 1.4rem; /* 14px (본문 기본값) */
   --body--sm: 1.3rem; /* 13px */
-  --body--xs: 1.2rem; /* 12px */
 
-  /* Effect styles */
   --shadow: 0px 2px 12px rgba(68, 68, 68, 0.2);
-}
-
-@media (max-width: 1023px) {
-  :root {
-    /* Tablet (768px ~ 1023px) */
-    --heading--7xl: 4.8rem; /* 48px */
-    --heading--5xl: 3.6rem; /* 36px */
-    --heading--4xl: 3.2rem; /* 32px */
-    --heading--3xl: 2.6rem; /* 26px */
-    --heading--2xl: 2.2rem; /* 22px */
-    --heading--xl: 2rem; /* 20px */
-  }
 }
 
 @media (max-width: 767px) {
   :root {
     /* Mobile (<= 767px) */
-    --heading--7xl: 3.2rem; /* 32px */
-    --heading--5xl: 2.6rem; /* 26px */
-    --heading--4xl: 2.2rem; /* 22px */
-    --heading--3xl: 2rem; /* 20px */
-    --heading--2xl: 1.8rem; /* 18px */
-    --heading--xl: 1.6rem; /* 16px */
-
-    --body--2xl: 1.5rem; /* 15px */
-    --body--xl: 1.4rem; /* 14px */
-    --body--lg: 1.3rem; /* 13px */
     --body--md: 1.3rem; /* 13px */
     --body--sm: 1.2rem; /* 12px */
-    --body--xs: 1.1rem; /* 11px */
   }
 }

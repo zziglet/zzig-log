@@ -10,6 +10,6 @@ export function resolveBaseUrl(configuredUrl: string | undefined, isProduction: 
 
 export const BASE_URL = resolveBaseUrl(process.env.NEXT_PUBLIC_BASE_URL, process.env.NODE_ENV === 'production');
 export const SITE_NAME = 'zzig.log';
-export const SITE_DESCRIPTION = 'zziglet의 좌충우돌 개발 생존기';
+export const SITE_DESCRIPTION = '고객이 하는 말과 사용자가 말하지 않는 불편까지 읽는 개발자, 정지원의 기록';
 export const RSS_PATH = '/rss.xml';
 export const IMAGE_QUALITY = 90;

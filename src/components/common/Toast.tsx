@@ -38,8 +38,8 @@ const ToastWrapper = styled.div<{ isExiting: boolean }>`
 const ToastContent = styled.div`
   padding: 12px 24px;
   border-radius: 12px;
-  background-color: ${theme.colors.cream[800]};
-  color: ${theme.colors.cream[50]};
+  background-color: ${theme.colors.ink};
+  color: ${theme.colors.paper};
   font-size: ${theme.textSizes.body.sm};
   font-weight: 500;
   white-space: nowrap;
